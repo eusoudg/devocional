@@ -1,933 +1,778 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Plataforma Devocional & Estudo Bíblico</title>
-  
-  <!-- Tipografia Literária e Clássica -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  
-  <style>
-    :root {
-      --bg-body: #14110e;
-      --bg-panel: #1e1914;
-      --bg-input: #17130f;
-      --bg-card: #251f19;
-      --border: #3b3026;
-      --border-focus: #7a634a;
-      
-      --gold: #d4af37;
-      --gold-light: #f3e5ab;
-      --gold-dark: #967923;
-      
-      --text-main: #e8e0d5;
-      --text-muted: #a09283;
-      --text-sub: #786b5e;
-      
-      --accent-green: #3a6b4c;
-      --accent-green-light: #82c496;
-      --accent-red: #8b3a3a;
-      --accent-red-light: #e08b8b;
-      
-      --font-title: 'Cinzel', serif;
-      --font-body: 'Lora', serif;
-      --font-sans: 'Plus Jakarta Sans', sans-serif;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Devocional">
+<title>Devocional</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#f3f6fc; --card:#ffffff; --text:#0f1b33; --muted:#62708a; --line:#e1e8f4;
+  --fill:#2563eb; --accent:#2563eb; --accent-2:#1e40af; --accent-soft:#e3ecff; --on-accent:#ffffff;
+  --gold:#d28a1c; --done:#16a34a; --done-soft:#e0f5e8; --danger:#d1433a;
+  --shadow:0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(37,99,235,.08);
+  --hero:linear-gradient(145deg,#3b82f6 0%,#2563eb 45%,#1e40af 100%);
+  --r:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a1020; --card:#111a2f; --text:#e8eefc; --muted:#8fa0c0; --line:#1f2c47;
+    --fill:#3b82f6; --accent:#6aa3ff; --accent-2:#3b82f6; --accent-soft:#17274a; --on-accent:#08122a;
+    --gold:#e8b04f; --done:#4ade80; --done-soft:#12301f; --danger:#f0807a;
+    --shadow:0 1px 0 rgba(255,255,255,.03);
+    --hero:linear-gradient(145deg,#2f5fd0 0%,#1f3f95 55%,#162b6b 100%);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a1020; --card:#111a2f; --text:#e8eefc; --muted:#8fa0c0; --line:#1f2c47;
+  --fill:#3b82f6; --accent:#6aa3ff; --accent-2:#3b82f6; --accent-soft:#17274a; --on-accent:#08122a;
+  --gold:#e8b04f; --done:#4ade80; --done-soft:#12301f; --danger:#f0807a;
+  --shadow:0 1px 0 rgba(255,255,255,.03);
+  --hero:linear-gradient(145deg,#2f5fd0 0%,#1f3f95 55%,#162b6b 100%);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.45;
+  padding-bottom:calc(88px + env(safe-area-inset-bottom));
+  background-image:radial-gradient(900px 340px at 50% -120px,var(--accent-soft),transparent 70%);
+  background-repeat:no-repeat;
+}
+#app{max-width:560px;margin:0 auto;padding:18px 16px 8px;padding-top:calc(18px + env(safe-area-inset-top))}
+h1{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;margin:0 0 4px}
+h2{font-size:1.05rem;font-weight:700;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:.74rem;margin:22px 4px 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+p{margin:0 0 8px}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.center{text-align:center}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:48px;padding:0 20px;border-radius:15px;border:1px solid var(--line);
+  background:var(--card);color:var(--text);font-weight:650;transition:transform .12s,box-shadow .12s,background .12s;
+}
+.btn.primary{
+  background:linear-gradient(180deg,var(--accent) 0%,var(--accent-2) 100%);border-color:transparent;
+  color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.32);
+}
+.btn.danger{color:var(--danger)}
+.btn.block{display:flex;width:100%}
+.btn.small{min-height:36px;padding:0 13px;border-radius:11px;font-size:.85rem}
+.btn:active{transform:scale(.97)}
+.link{background:none;border:none;color:var(--accent);padding:8px 4px;font-weight:650}
+input,select,textarea{
+  font:inherit;color:var(--text);background:var(--bg);border:1.5px solid var(--line);
+  border-radius:13px;padding:11px 13px;width:100%;min-height:48px;transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:.82rem;color:var(--muted);margin:13px 0 5px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+/* Cartão do cronômetro */
+.hero{
+  background:var(--hero);border:none;color:#fff;position:relative;overflow:hidden;
+  box-shadow:0 14px 34px rgba(37,99,235,.35);padding:22px 18px 16px;
+}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.hero::before{width:220px;height:220px;right:-70px;top:-90px}
+.hero::after{width:150px;height:150px;left:-50px;bottom:-70px}
+.hero>*{position:relative;z-index:1}
+.hero .state{color:rgba(255,255,255,.85)}
+.hero .dot{background:rgba(255,255,255,.4)}
+.hero .dot.run{background:#7dffa8}
+.hero .dot.pause{background:#ffd37a}
+.hero .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff;backdrop-filter:blur(4px)}
+.hero .btn.primary{background:#fff;color:#1e40af;border-color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.hero .link{color:rgba(255,255,255,.92)}
+.clock{font-size:3.7rem;font-weight:800;text-align:center;letter-spacing:.01em;font-variant-numeric:tabular-nums;margin:6px 0 2px;text-shadow:0 2px 12px rgba(0,0,0,.18)}
+.state{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:.9rem;margin-bottom:16px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dot.run{background:var(--done);animation:pulse 1.6s infinite}
+.dot.pause{background:var(--gold)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.prompt{border-left:4px solid var(--accent);padding:2px 0 2px 14px;color:var(--muted);font-style:italic}
 
-    body {
-      background-color: var(--bg-body);
-      color: var(--text-main);
-      font-family: var(--font-body);
-      line-height: 1.7;
-      padding-bottom: 80px;
-    }
+/* Barras e progresso */
+.bars{display:flex;align-items:flex-end;gap:8px;height:96px;margin-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
+.bar i{display:block;width:100%;max-width:34px;background:linear-gradient(180deg,var(--accent),var(--accent-2));border-radius:8px 8px 4px 4px;min-height:4px}
+.bar i.zero{background:var(--line)}
+.bar span{font-size:.72rem;color:var(--muted);font-weight:600}
+.progress{height:9px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent));border-radius:99px;transition:width .25s}
+.progress.done>div{background:var(--done)}
 
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
+/* Calendário */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-title{font-weight:800;font-size:1.1rem;letter-spacing:-.01em}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{text-align:center;font-size:.72rem;color:var(--muted);padding:4px 0;font-weight:700}
+.day{
+  position:relative;aspect-ratio:1/1.05;border-radius:13px;border:1px solid transparent;
+  background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:.95rem;padding:0;line-height:1.1;font-weight:500;
+}
+.day small{font-size:.62rem;color:var(--muted);margin-top:2px;min-height:.7rem}
+.day.empty{pointer-events:none}
+.day.done{background:var(--fill);color:#fff;font-weight:800;border-color:var(--fill);box-shadow:0 4px 10px rgba(37,99,235,.28)}
+.day.done small{color:rgba(255,255,255,.88)}
+.day.missed{color:var(--muted);background:var(--bg);border-color:var(--line)}
+.day.missed small::after{content:"·";font-size:1rem}
+.day.future{color:var(--muted);opacity:.5}
+.day.today{outline:2px solid var(--accent);outline-offset:2px}
+.day.sel{box-shadow:0 0 0 4px var(--accent-soft)}
+.day.done.sel{box-shadow:0 0 0 4px var(--accent-soft),0 4px 10px rgba(37,99,235,.28)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:14px}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.sess{border-top:1px solid var(--line);padding:12px 0}
+.sess:first-of-type{border-top:none}
 
-    /* Top Bar / Header */
-    header {
-      padding: 35px 0 25px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 25px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
+/* Bíblia */
+.seg{display:flex;background:var(--accent-soft);border-radius:14px;padding:4px;margin:12px 0 4px}
+.seg button{flex:1;border:none;background:none;min-height:40px;border-radius:11px;font-weight:650;color:var(--muted);font-size:.9rem;transition:background .15s,color .15s}
+.seg button.on{background:var(--card);color:var(--accent);box-shadow:0 2px 8px rgba(15,27,51,.12)}
+.book{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 15px;margin-bottom:9px;box-shadow:var(--shadow);transition:transform .12s}
+.book:active{transform:scale(.985)}
+.book .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;gap:8px}
+.book .name{font-weight:650}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin:14px 0}
+.chap{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:650;color:var(--text)}
+.chap.on{background:var(--fill);border-color:var(--fill);color:#fff}
 
-    .brand h1 {
-      font-family: var(--font-title);
-      font-size: 1.8rem;
-      color: var(--gold);
-      letter-spacing: 2px;
-    }
+/* Listas */
+.item{display:flex;gap:10px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:none}
+.tag{display:inline-block;font-size:.72rem;background:var(--accent-soft);color:var(--accent);padding:3px 10px;border-radius:99px;font-weight:700}
+.tag.ok{background:var(--done-soft);color:var(--done)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px}
+.stat b{display:block;font-size:1.35rem;font-weight:800;color:var(--accent);letter-spacing:-.01em}
+.stat span{font-size:.78rem;color:var(--muted)}
+.empty-msg{color:var(--muted);text-align:center;padding:16px 0}
 
-    .brand p {
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      font-style: italic;
-    }
+/* Navegação */
+nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;
+  padding:0 10px calc(8px + env(safe-area-inset-bottom));pointer-events:none;
+}
+nav .in{
+  display:flex;width:100%;max-width:540px;pointer-events:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:24px;padding:6px;
+  box-shadow:0 10px 30px rgba(15,27,51,.16);
+}
+nav button{
+  flex:1;border:none;background:none;padding:8px 2px 7px;display:flex;flex-direction:column;
+  align-items:center;gap:3px;font-size:.68rem;color:var(--muted);min-height:56px;border-radius:18px;font-weight:600;
+  transition:background .15s,color .15s;
+}
+nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--accent);background:var(--accent-soft);font-weight:800}
 
-    .header-actions {
-      display: flex;
-      gap: 10px;
-    }
-
-    .btn-secondary {
-      background-color: var(--bg-panel);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 8px 14px;
-      border-radius: 4px;
-      font-family: var(--font-sans);
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--gold);
-      color: var(--gold-light);
-    }
-
-    /* Dashboard Métricas */
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 15px;
-      margin-bottom: 30px;
-    }
-
-    .metric-card {
-      background-color: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .metric-title {
-      font-family: var(--font-sans);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .metric-value {
-      font-family: var(--font-title);
-      font-size: 1.8rem;
-      color: var(--gold);
-    }
-
-    .metric-sub {
-      font-size: 0.8rem;
-      color: var(--text-sub);
-      margin-top: 4px;
-    }
-
-    /* Navegação por Abas */
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 30px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-
-    .tab-btn {
-      background: none;
-      border: 1px solid transparent;
-      color: var(--text-muted);
-      padding: 10px 18px;
-      font-family: var(--font-sans);
-      font-size: 0.88rem;
-      font-weight: 500;
-      cursor: pointer;
-      border-radius: 6px 6px 0 0;
-      white-space: nowrap;
-      transition: all 0.2s ease;
-    }
-
-    .tab-btn:hover {
-      color: var(--text-main);
-      background-color: var(--bg-panel);
-    }
-
-    .tab-btn.active {
-      background-color: var(--bg-panel);
-      border-color: var(--border) var(--border) var(--bg-panel);
-      color: var(--gold);
-      font-weight: 600;
-    }
-
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-
-    /* Painéis e Forms */
-    .card {
-      background-color: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 24px;
-      margin-bottom: 24px;
-    }
-
-    .card-title {
-      font-family: var(--font-title);
-      font-size: 1.15rem;
-      color: var(--gold);
-      margin-bottom: 18px;
-      padding-bottom: 8px;
-      border-bottom: 1px dashed var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 15px;
-    }
-
-    label {
-      display: block;
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    input[type="text"], input[type="date"], select, textarea {
-      width: 100%;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 10px 14px;
-      border-radius: 4px;
-      font-family: var(--font-body);
-      font-size: 0.95rem;
-      transition: border-color 0.2s ease;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--gold);
-    }
-
-    .btn-primary {
-      background-color: var(--gold);
-      color: #120e0b;
-      border: none;
-      padding: 12px 24px;
-      font-family: var(--font-sans);
-      font-weight: 600;
-      font-size: 0.9rem;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      border-radius: 4px;
-      width: 100%;
-      transition: background-color 0.2s ease;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--gold-light);
-    }
-
-    /* Estilos Específicos: Leitura Bíblica */
-    .progress-bar-bg {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border);
-      height: 14px;
-      border-radius: 7px;
-      overflow: hidden;
-      margin: 15px 0;
-    }
-
-    .progress-bar-fill {
-      background: linear-gradient(90deg, var(--gold-dark), var(--gold));
-      height: 100%;
-      width: 0%;
-      transition: width 0.4s ease;
-    }
-
-    .books-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-      gap: 10px;
-      margin-top: 15px;
-    }
-
-    .book-item {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      font-size: 0.88rem;
-      transition: all 0.2s ease;
-    }
-
-    .book-item:hover { border-color: var(--gold); }
-    .book-item.checked {
-      background-color: #1e2c22;
-      border-color: var(--accent-green);
-      color: var(--accent-green-light);
-    }
-
-    .book-item input[type="checkbox"] { accent-color: var(--gold); cursor: pointer; }
-
-    /* Estilos Específicos: Feed de Devocionais e Estudos */
-    .entry-card {
-      background-color: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 22px;
-      margin-bottom: 20px;
-      position: relative;
-    }
-
-    .entry-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-    }
-
-    .entry-title {
-      font-family: var(--font-title);
-      font-size: 1.15rem;
-      color: var(--gold);
-    }
-
-    .entry-date {
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .soap-tag {
-      display: inline-block;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--gold-light);
-      font-family: var(--font-sans);
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 3px;
-      margin-bottom: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .verse-quote {
-      background-color: var(--bg-input);
-      border-left: 3px solid var(--gold);
-      padding: 12px 16px;
-      font-style: italic;
-      color: var(--gold-light);
-      margin-bottom: 16px;
-    }
-
-    .entry-body {
-      margin-bottom: 16px;
-      white-space: pre-wrap;
-    }
-
-    .action-row {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      border-top: 1px dashed var(--border);
-      padding-top: 12px;
-    }
-
-    .btn-danger-sm {
-      background: none;
-      border: none;
-      color: var(--accent-red-light);
-      font-size: 0.8rem;
-      cursor: pointer;
-      opacity: 0.7;
-    }
-    .btn-danger-sm:hover { opacity: 1; text-decoration: underline; }
-
-    /* Estilos: Orações */
-    .prayer-card {
-      background-color: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 18px;
-      margin-bottom: 15px;
-    }
-
-    .prayer-card.answered {
-      border-color: var(--accent-green);
-      background-color: #1a241c;
-    }
-
-    .prayer-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 3px;
-      font-family: var(--font-sans);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    .badge-pending { background-color: #3b2d18; color: var(--gold-light); }
-    .badge-answered { background-color: var(--accent-green); color: #fff; }
-
-    /* Modal / Hidden File Input */
-    #import-file { display: none; }
-
-    /* Responsividade */
-    @media (max-width: 650px) {
-      header { flex-direction: column; align-items: flex-start; }
-      .books-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
-    }
-  </style>
+/* Janela e aviso */
+#modal{
+  position:fixed;inset:0;background:rgba(8,14,30,.6);backdrop-filter:blur(3px);display:none;z-index:50;
+  align-items:flex-end;justify-content:center;
+}
+#modal.open{display:flex}
+.sheet{
+  background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;
+  border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+  animation:up .22s ease-out;
+}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@media (min-width:600px){ #modal{align-items:center} .sheet{border-radius:26px} }
+#toast{
+  position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:var(--text);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:.9rem;font-weight:600;
+  z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;
+}
+#toast.show{opacity:1}
+.warn{background:#fff4d6;color:#6b4e00;border:1px solid #ecd48a;border-radius:14px;padding:11px 13px;margin-bottom:12px;font-size:.88rem}
+</style>
 </head>
 <body>
+<noscript>Este aplicativo precisa de JavaScript ativado.</noscript>
+<div id="app"><div id="page"></div></div>
 
-  <div class="container">
-    
-    <!-- Cabeçalho -->
-    <header>
-      <div class="brand">
-        <h1>DIÁRIO & ESTUDO BÍBLICO</h1>
-        <p>"A tua palavra é a verdade." — João 17:17</p>
-      </div>
-      <div class="header-actions">
-        <button class="btn-secondary" onclick="exportData()">💾 Backup (JSON)</button>
-        <button class="btn-secondary" onclick="document.getElementById('import-file').click()">📥 Importar</button>
-        <input type="file" id="import-file" accept=".json" onchange="importData(event)">
-      </div>
-    </header>
-
-    <!-- Dashboard / Métricas -->
-    <div class="dashboard-grid">
-      <div class="metric-card">
-        <div class="metric-title">Sequência (Streak)</div>
-        <div class="metric-value" id="dash-streak">0 Dias</div>
-        <div class="metric-sub">Consistência de registro</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-title">Leitura da Bíblia</div>
-        <div class="metric-value" id="dash-books">0 / 66</div>
-        <div class="metric-sub" id="dash-books-percent">0% concluído</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-title">Devocionais Salvos</div>
-        <div class="metric-value" id="dash-devotionals">0</div>
-        <div class="metric-sub">Reflexões guardadas</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-title">Orações Atendidas</div>
-        <div class="metric-value" id="dash-prayers">0</div>
-        <div class="metric-sub" id="dash-prayers-sub">0 pedidos ativos</div>
-      </div>
-    </div>
-
-    <!-- Abas Principais -->
-    <div class="nav-tabs">
-      <button class="tab-btn active" onclick="switchTab('diario')">📖 Devocional (SOAP)</button>
-      <button class="tab-btn" onclick="switchTab('progresso')">📚 Leitura dos 66 Livros</button>
-      <button class="tab-btn" onclick="switchTab('oracao')">🙏 Central de Oração</button>
-      <button class="tab-btn" onclick="switchTab('estudos')">✏️ Caderno de Estudos</button>
-    </div>
-
-    <!-- ABA 1: DEVOCIONAL (S.O.A.P) -->
-    <div id="tab-diario" class="tab-content active">
-      <div class="card">
-        <div class="card-title">Novo Devocional (Método S.O.A.P)</div>
-        <form id="devocional-form">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="dev-passage">Passagem Bíblica</label>
-              <input type="text" id="dev-passage" placeholder="Ex: Efésios 2:8-10" required>
-            </div>
-            <div class="form-group">
-              <label for="dev-date">Data</label>
-              <input type="date" id="dev-date" required>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="dev-scripture">S — Scripture (Texto Bíblico / Versículo)</label>
-            <textarea id="dev-scripture" rows="2" placeholder="Escreva ou copie o versículo principal..." required></textarea>
-          </div>
-
-          <div class="form-group">
-            <label for="dev-observation">O — Observation (O que você observou no texto? Contexto, lições)</label>
-            <textarea id="dev-observation" rows="3" placeholder="O que o texto ensina sobre Deus, o homem ou a fé?"></textarea>
-          </div>
-
-          <div class="form-group">
-            <label for="dev-application">A — Application (Aplicação Prática para a sua vida hoje)</label>
-            <textarea id="dev-application" rows="3" placeholder="Como você vai aplicar isso na sua rotina hoje?" required></textarea>
-          </div>
-
-          <div class="form-group">
-            <label for="dev-prayer">P — Prayer (Oração em resposta à palavra)</label>
-            <textarea id="dev-prayer" rows="2" placeholder="Sua oração baseada no texto lido..."></textarea>
-          </div>
-
-          <button type="submit" class="btn-primary">SALVAR DEVOCIONAL</button>
-        </form>
-      </div>
-
-      <div id="devocional-list"></div>
-    </div>
-
-    <!-- ABA 2: PROGRESSO BÍBLICO (66 LIVROS) -->
-    <div id="tab-progresso" class="tab-content">
-      <div class="card">
-        <div class="card-title">
-          <span>Plano de Leitura Bíblica</span>
-          <span id="bible-summary" style="font-size: 0.9rem; color: var(--text-muted);">0 / 66 Lidos</span>
-        </div>
-        <p style="font-size: 0.9rem; color: var(--text-muted);">Marque os livros conforme for concluindo a leitura completa:</p>
-        
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" id="bible-progress-bar"></div>
-        </div>
-
-        <h3 style="font-family: var(--font-title); color: var(--gold-light); margin: 20px 0 10px; border-bottom: 1px dashed var(--border); padding-bottom: 4px;">ANTIGO TESTAMENTO (39)</h3>
-        <div class="books-grid" id="ot-grid"></div>
-
-        <h3 style="font-family: var(--font-title); color: var(--gold-light); margin: 30px 0 10px; border-bottom: 1px dashed var(--border); padding-bottom: 4px;">NOVO TESTAMENTO (27)</h3>
-        <div class="books-grid" id="nt-grid"></div>
-      </div>
-    </div>
-
-    <!-- ABA 3: CENTRAL DE ORAÇÃO -->
-    <div id="tab-oracao" class="tab-content">
-      <div class="card">
-        <div class="card-title">Novo Pedido de Oração</div>
-        <form id="prayer-form">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="prayer-title">Motivo / Título</label>
-              <input type="text" id="prayer-title" placeholder="Ex: Saúde do meu avô / Direção na carreira" required>
-            </div>
-            <div class="form-group">
-              <label for="prayer-category">Categoria</label>
-              <select id="prayer-category">
-                <option value="Família">Família</option>
-                <option value="Saúde">Saúde</option>
-                <option value="Vida Espiritual">Vida Espiritual</option>
-                <option value="Provisão / Estudos">Provisão / Estudos</option>
-                <option value="Outro">Outro</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="prayer-desc">Detalhes da Oração</label>
-            <textarea id="prayer-desc" rows="2" placeholder="Descreva especificamente pelo que está clamando..."></textarea>
-          </div>
-          <button type="submit" class="btn-primary">REGISTRAR ORAÇÃO</button>
-        </form>
-      </div>
-
-      <div class="card-title" style="margin-top: 30px; border: none;">Seus Clamores & Testemunhos</div>
-      <div id="prayer-list"></div>
-    </div>
-
-    <!-- ABA 4: CADERNO DE ESTUDOS TEMÁTICOS -->
-    <div id="tab-estudos" class="tab-content">
-      <div class="card">
-        <div class="card-title">Novo Estudo Teológico / Temático</div>
-        <form id="study-form">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="study-title">Tema ou Título do Estudo</label>
-              <input type="text" id="study-title" placeholder="Ex: Estudo sobre a Graça em Paulo / As Parábolas de Jesus" required>
-            </div>
-            <div class="form-group">
-              <label for="study-tags">Tags (separadas por vírgula)</label>
-              <input type="text" id="study-tags" placeholder="Ex: Exegese, Doutrina, Sermão">
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="study-content">Anotações e Conteúdo do Estudo</label>
-            <textarea id="study-content" rows="6" placeholder="Registre aqui seus esboços, pesquisas em dicionários bíblicos, comentários teológicos e ideias de mensagens..." required></textarea>
-          </div>
-          <button type="submit" class="btn-primary">SALVAR ESTUDO</button>
-        </form>
-      </div>
-
-      <div id="study-list"></div>
-    </div>
-
+<nav>
+  <div class="in">
+    <button data-a="tab" data-t="hoje" id="n-hoje"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>Hoje</button>
+    <button data-a="tab" data-t="cal" id="n-cal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><line x1="3.5" y1="10" x2="20.5" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>Calendário</button>
+    <button data-a="tab" data-t="biblia" id="n-biblia"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Bíblia</button>
+    <button data-a="tab" data-t="oracao" id="n-oracao"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>Oração</button>
+    <button data-a="tab" data-t="mais" id="n-mais"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>Mais</button>
   </div>
+</nav>
 
-  <script>
-    // --- DADOS BÁSICOS DOS LIVROS ---
-    const otBooks = ["Gênesis", "Êxodo", "Levítico", "Números", "Deuteronômio", "Josué", "Juízes", "Rute", "1 Samuel", "2 Samuel", "1 Reis", "2 Reis", "1 Crônicas", "2 Crônicas", "Esdras", "Neemias", "Ester", "Jó", "Salmos", "Provérbios", "Eclesiastes", "Cânticos", "Isaías", "Jeremias", "Lamentações", "Ezequiel", "Daniel", "Oséias", "Joel", "Amós", "Obadias", "Jonas", "Miquéias", "Naum", "Habacuque", "Sofonias", "Ageu", "Zacarias", "Malaquias"];
-    const ntBooks = ["Mateus", "Marcos", "Lucas", "João", "Atos", "Romanos", "1 Coríntios", "2 Coríntios", "Gálatas", "Efésios", "Filipenses", "Colossenses", "1 Tessalonicenses", "2 Tessalonicenses", "1 Timóteo", "2 Timóteo", "Tito", "Filemom", "Hebreus", "Tiago", "1 Pedro", "2 Pedro", "1 João", "2 João", "3 João", "Judas", "Apocalipse"];
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
 
-    // --- GERENCIAMENTO DE ESTADO E LOCALSTORAGE ---
-    function getData(key) {
-      return JSON.parse(localStorage.getItem('bible_app_' + key) || '[]');
-    }
-    function setData(key, data) {
-      localStorage.setItem('bible_app_' + key, JSON.stringify(data));
-      updateDashboard();
-    }
+<script>
+"use strict";
+(function () {
 
-    // --- TROCA DE ABAS ---
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-      
-      event.target.classList.add('active');
-      document.getElementById('tab-' + tabId).classList.add('active');
-    }
+/* ============ Dados fixos: 66 livros (cânon protestante) ============ */
+var BOOKS = [
+["Gênesis",50,"AT"],["Êxodo",40,"AT"],["Levítico",27,"AT"],["Números",36,"AT"],["Deuteronômio",34,"AT"],
+["Josué",24,"AT"],["Juízes",21,"AT"],["Rute",4,"AT"],["1 Samuel",31,"AT"],["2 Samuel",24,"AT"],
+["1 Reis",22,"AT"],["2 Reis",25,"AT"],["1 Crônicas",29,"AT"],["2 Crônicas",36,"AT"],["Esdras",10,"AT"],
+["Neemias",13,"AT"],["Ester",10,"AT"],["Jó",42,"AT"],["Salmos",150,"AT"],["Provérbios",31,"AT"],
+["Eclesiastes",12,"AT"],["Cantares",8,"AT"],["Isaías",66,"AT"],["Jeremias",52,"AT"],["Lamentações",5,"AT"],
+["Ezequiel",48,"AT"],["Daniel",12,"AT"],["Oseias",14,"AT"],["Joel",3,"AT"],["Amós",9,"AT"],
+["Obadias",1,"AT"],["Jonas",4,"AT"],["Miqueias",7,"AT"],["Naum",3,"AT"],["Habacuque",3,"AT"],
+["Sofonias",3,"AT"],["Ageu",2,"AT"],["Zacarias",14,"AT"],["Malaquias",4,"AT"],
+["Mateus",28,"NT"],["Marcos",16,"NT"],["Lucas",24,"NT"],["João",21,"NT"],["Atos",28,"NT"],
+["Romanos",16,"NT"],["1 Coríntios",16,"NT"],["2 Coríntios",13,"NT"],["Gálatas",6,"NT"],["Efésios",6,"NT"],
+["Filipenses",4,"NT"],["Colossenses",4,"NT"],["1 Tessalonicenses",5,"NT"],["2 Tessalonicenses",3,"NT"],
+["1 Timóteo",6,"NT"],["2 Timóteo",4,"NT"],["Tito",3,"NT"],["Filemom",1,"NT"],["Hebreus",13,"NT"],
+["Tiago",5,"NT"],["1 Pedro",5,"NT"],["2 Pedro",3,"NT"],["1 João",5,"NT"],["2 João",1,"NT"],
+["3 João",1,"NT"],["Judas",1,"NT"],["Apocalipse",22,"NT"]
+];
+var TOTAL_CHAPTERS = 0;
+BOOKS.forEach(function (b) { TOTAL_CHAPTERS += b[1]; });
 
-    // --- INICIALIZAÇÃO E DASHBOARD ---
-    document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('dev-date').valueAsDate = new Date();
-      loadDevotionals();
-      loadBibleProgress();
-      loadPrayers();
-      loadStudies();
-      updateDashboard();
-    });
+var MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+var DOW = ["D","S","T","Q","Q","S","S"];
+var CATS = ["Família","Igreja","Amigos","Trabalho/Estudos","Pessoal","Outros"];
+var PROMPTS = [
+  "Antes de começar, respire fundo e entregue este tempo a Deus.",
+  "Leia devagar. Uma passagem bem meditada vale mais que muitas lidas com pressa.",
+  "Pergunte: o que este texto mostra sobre Deus? E sobre mim?",
+  "Termine agradecendo por algo concreto de hoje.",
+  "Se a cabeça estiver cheia, comece contando a Deus como você está de verdade.",
+  "Não precisa ser perfeito. Basta estar presente."
+];
 
-    function updateDashboard() {
-      const devotionals = getData('devotionals');
-      const books = getData('read_books');
-      const prayers = getData('prayers');
+/* ============ Armazenamento ============ */
+var KEY = "devocional_v1";
+var storageOK = true;
 
-      // Devocionais salvos
-      document.getElementById('dash-devotionals').innerText = devotionals.length;
+function normalize(d) {
+  d = (d && typeof d === "object" && !Array.isArray(d)) ? d : {};
+  var t = null;
+  if (d.timer && typeof d.timer === "object" && isFinite(d.timer.started) && isFinite(d.timer.acc)) {
+    t = { started: +d.timer.started, acc: +d.timer.acc, since: isFinite(d.timer.since) && d.timer.since ? +d.timer.since : null };
+  }
+  return {
+    sessions: (Array.isArray(d.sessions) ? d.sessions : []).filter(function (s) {
+      return s && isFinite(s.start) && isFinite(s.secs) && s.secs >= 0;
+    }),
+    read: (d.read && typeof d.read === "object" && !Array.isArray(d.read)) ? d.read : {},
+    prayers: (Array.isArray(d.prayers) ? d.prayers : []).filter(function (p) { return p && typeof p.text === "string"; }),
+    verses: (Array.isArray(d.verses) ? d.verses : []).filter(function (v) { return v && typeof v.ref === "string"; }),
+    timer: t,
+    theme: (d.theme === "light" || d.theme === "dark") ? d.theme : "auto"
+  };
+}
+function loadDB() {
+  var raw = null, d = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { storageOK = false; }
+  if (raw) { try { d = JSON.parse(raw); } catch (e) { d = null; } }
+  return normalize(d);
+}
+var db = loadDB();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { storageOK = false; }
+}
+(function testStorage() {
+  try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); } catch (e) { storageOK = false; }
+})();
 
-      // Livros lidos
-      const bookCount = books.length;
-      const bookPercent = Math.round((bookCount / 66) * 100);
-      document.getElementById('dash-books').innerText = `${bookCount} / 66`;
-      document.getElementById('dash-books-percent').innerText = `${bookPercent}% concluído`;
+/* ============ Utilidades ============ */
+function $(s) { return document.querySelector(s); }
+function p2(n) { return (n < 10 ? "0" : "") + n; }
+function dk(ts) { var d = new Date(ts); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
+function parseKey(k) { var a = k.split("-"); return new Date(+a[0], +a[1] - 1, +a[2], 12, 0, 0); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function fmtClock(ms) {
+  var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  return (h > 0 ? h + ":" + p2(m) : p2(m)) + ":" + p2(r);
+}
+function fmtDur(secs) {
+  if (secs > 0 && secs < 60) return "< 1 min";
+  var m = Math.round(secs / 60), h = Math.floor(m / 60);
+  if (h > 0) return h + "h " + p2(m % 60) + "min";
+  return m + " min";
+}
+function fmtTime(ts) { var d = new Date(ts); return p2(d.getHours()) + ":" + p2(d.getMinutes()); }
+function fmtDateBR(k) { var a = k.split("-"); return a[2] + "/" + a[1] + "/" + a[0]; }
+function toast(msg) {
+  var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 2400);
+}
+function bySession(a, b) { return a.start - b.start; }
+function groupByDate() {
+  var m = {};
+  db.sessions.forEach(function (s) { var k = dk(s.start); (m[k] = m[k] || []).push(s); });
+  Object.keys(m).forEach(function (k) { m[k].sort(bySession); });
+  return m;
+}
+function sumSecs(list) { return list.reduce(function (a, s) { return a + s.secs; }, 0); }
+function readOf(i) {
+  var a = db.read[i];
+  if (!Array.isArray(a)) return [];
+  var max = BOOKS[i][1], seen = {}, out = [];
+  a.forEach(function (n) { if (Number.isInteger(n) && n >= 1 && n <= max && !seen[n]) { seen[n] = 1; out.push(n); } });
+  return out;
+}
+function markRange(i, from, to) {
+  var set = {};
+  readOf(i).forEach(function (n) { set[n] = 1; });
+  for (var c = from; c <= to; c++) set[c] = 1;
+  db.read[i] = Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+}
+function passageLabel(s) {
+  if (typeof s.book !== "number" || !BOOKS[s.book]) return "";
+  var t = BOOKS[s.book][0];
+  if (s.from) t += " " + s.from + (s.to && s.to !== s.from ? "–" + s.to : "");
+  return t;
+}
+function streak() {
+  var days = {}; db.sessions.forEach(function (s) { days[dk(s.start)] = 1; });
+  var d = new Date(); d.setHours(12, 0, 0, 0);
+  if (!days[dk(d)]) d.setDate(d.getDate() - 1);
+  var n = 0;
+  while (days[dk(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
 
-      // Orações
-      const answered = prayers.filter(p => p.answered).length;
-      const active = prayers.length - answered;
-      document.getElementById('dash-prayers').innerText = answered;
-      document.getElementById('dash-prayers-sub').innerText = `${active} pedido(s) ativo(s)`;
+/* ============ Estado de interface ============ */
+var tab = "hoje";
+var now = new Date();
+var cal = { y: now.getFullYear(), m: now.getMonth() };
+var selDay = dk(Date.now());
+var bibFilter = "AT";
+var prFilter = "open";
+var modalCtx = null;
 
-      // Cálculo simples de Streak (dias consecutivos)
-      document.getElementById('dash-streak').innerText = calculateStreak(devotionals) + ' Dias';
-    }
+/* ============ Cronômetro ============ */
+function elapsedMs() {
+  var t = db.timer; if (!t) return 0;
+  return t.acc + (t.since ? Date.now() - t.since : 0);
+}
+function timerStart() { db.timer = { started: Date.now(), acc: 0, since: Date.now() }; save(); render(); }
+function timerPause() { var t = db.timer; if (!t || !t.since) return; t.acc += Date.now() - t.since; t.since = null; save(); render(); }
+function timerResume() { var t = db.timer; if (!t || t.since) return; t.since = Date.now(); save(); render(); }
+setInterval(function () {
+  var c = $("#clock"); if (c) c.textContent = fmtClock(elapsedMs());
+}, 250);
 
-    function calculateStreak(devotionals) {
-      if (!devotionals.length) return 0;
-      const dates = devotionals.map(d => d.date).sort().reverse();
-      const uniqueDates = [...new Set(dates)];
-      
-      let streak = 0;
-      let checkDate = new Date();
-      
-      for (let i = 0; i < uniqueDates.length; i++) {
-        const d = new Date(uniqueDates[i] + 'T00:00:00');
-        const diffDays = Math.floor((checkDate - d) / (1000 * 60 * 60 * 24));
-        
-        if (diffDays <= 1) {
-          streak++;
-          checkDate = d;
-        } else {
-          break;
-        }
+/* ============ Modal ============ */
+function openModal(html, ctx) { modalCtx = ctx || null; $("#sheet").innerHTML = html; $("#modal").classList.add("open"); $("#sheet").scrollTop = 0; }
+function closeModal() { $("#modal").classList.remove("open"); $("#sheet").innerHTML = ""; modalCtx = null; render(); }
+
+function bookOptions(sel) {
+  var h = '<option value="">— sem passagem —</option>';
+  BOOKS.forEach(function (b, i) { h += '<option value="' + i + '"' + (sel === i ? " selected" : "") + ">" + esc(b[0]) + "</option>"; });
+  return h;
+}
+function passageFields() {
+  return '<label for="f-book">Passagem lida (opcional)</label>' +
+    '<select id="f-book">' + bookOptions(-1) + '</select>' +
+    '<div class="grid2"><div><label for="f-from">Do capítulo</label><input id="f-from" type="number" inputmode="numeric" min="1"></div>' +
+    '<div><label for="f-to">Até o capítulo</label><input id="f-to" type="number" inputmode="numeric" min="1"></div></div>' +
+    '<p class="small muted" style="margin-top:6px">Os capítulos informados serão marcados como lidos na aba Bíblia.</p>' +
+    '<label for="f-note">O que Deus falou comigo hoje? (opcional)</label>' +
+    '<textarea id="f-note" placeholder="Uma frase, um versículo, uma aplicação..."></textarea>';
+}
+function readPassage() {
+  var b = $("#f-book").value;
+  var note = $("#f-note").value.trim();
+  if (b === "") return { ok: true, book: null, from: null, to: null, note: note };
+  var bi = +b, max = BOOKS[bi][1];
+  var from = parseInt($("#f-from").value, 10), to = parseInt($("#f-to").value, 10);
+  if (isNaN(from)) return { ok: true, book: bi, from: null, to: null, note: note };
+  if (isNaN(to)) to = from;
+  if (from > to) { var x = from; from = to; to = x; }
+  if (from < 1 || to > max) return { ok: false, err: BOOKS[bi][0] + " tem " + max + " capítulo" + (max > 1 ? "s" : "") + "." };
+  return { ok: true, book: bi, from: from, to: to, note: note };
+}
+function applyPassage(ps) {
+  if (ps.book !== null && ps.from) markRange(ps.book, ps.from, ps.to);
+}
+
+function openFinish() {
+  var secs = Math.round(elapsedMs() / 1000);
+  openModal(
+    "<h2>Registrar devocional</h2>" +
+    '<p class="muted">Tempo: <b>' + fmtDur(secs) + "</b> (" + fmtClock(secs * 1000) + ")</p>" +
+    passageFields() +
+    '<div class="row" style="margin-top:16px"><button class="btn block primary" data-a="s-save">Salvar</button></div>' +
+    '<div class="row between" style="margin-top:8px"><button class="link" data-a="s-back">Voltar ao cronômetro</button>' +
+    '<button class="link" style="color:var(--danger)" data-a="s-discard">Descartar</button></div>',
+    { type: "finish", secs: secs }
+  );
+}
+function openManual(dateKey) {
+  var d = new Date();
+  openModal(
+    "<h2>Registrar devocional já feito</h2>" +
+    '<div class="grid2"><div><label for="m-date">Dia</label><input id="m-date" type="date" value="' + esc(dateKey || dk(Date.now())) + '"></div>' +
+    '<div><label for="m-time">Horário de início</label><input id="m-time" type="time" value="' + p2(d.getHours()) + ":" + p2(d.getMinutes()) + '"></div></div>' +
+    '<label for="m-mins">Duração (minutos)</label><input id="m-mins" type="number" inputmode="numeric" min="1" max="720" value="15">' +
+    passageFields() +
+    '<div class="row" style="margin-top:16px"><button class="btn block primary" data-a="m-save">Salvar</button></div>' +
+    '<div class="row" style="margin-top:8px;justify-content:center"><button class="link" data-a="close">Cancelar</button></div>',
+    { type: "manual" }
+  );
+}
+function saveFinish() {
+  var ps = readPassage(); if (!ps.ok) { toast(ps.err); return; }
+  var secs = modalCtx.secs, t = db.timer;
+  db.sessions.push({ id: uid(), start: t ? t.started : Date.now() - secs * 1000, secs: secs, book: ps.book, from: ps.from, to: ps.to, note: ps.note });
+  applyPassage(ps);
+  db.timer = null; save();
+  selDay = dk(Date.now()); cal = { y: new Date().getFullYear(), m: new Date().getMonth() };
+  closeModal(); toast("Devocional salvo. Deus seja louvado!");
+}
+function saveManual() {
+  var dv = $("#m-date").value, tv = $("#m-time").value || "08:00";
+  var mins = parseInt($("#m-mins").value, 10);
+  if (!dv) { toast("Escolha o dia."); return; }
+  if (isNaN(mins) || mins < 1 || mins > 720) { toast("Informe a duração entre 1 e 720 minutos."); return; }
+  var ps = readPassage(); if (!ps.ok) { toast(ps.err); return; }
+  var a = dv.split("-"), b = tv.split(":");
+  var start = new Date(+a[0], +a[1] - 1, +a[2], +b[0] || 0, +b[1] || 0, 0).getTime();
+  if (isNaN(start)) { toast("Data ou horário inválido."); return; }
+  db.sessions.push({ id: uid(), start: start, secs: mins * 60, book: ps.book, from: ps.from, to: ps.to, note: ps.note });
+  applyPassage(ps); save();
+  selDay = dk(start); var sd = new Date(start); cal = { y: sd.getFullYear(), m: sd.getMonth() };
+  closeModal(); toast("Registro salvo.");
+}
+
+/* ============ Telas ============ */
+function viewHoje() {
+  var t = db.timer, st = !t ? "idle" : (t.since ? "run" : "pause");
+  var h = new Date().getHours();
+  var greet = h < 12 ? "Bom dia" : (h < 18 ? "Boa tarde" : "Boa noite");
+  var groups = groupByDate(), today = dk(Date.now());
+  var todaySecs = sumSecs(groups[today] || []);
+  var out = "";
+  if (!storageOK) out += '<div class="warn">Este navegador não está permitindo salvar dados. Seus registros podem ser perdidos ao fechar. Abra o app em uma janela normal (não anônima).</div>';
+  out += "<h1>" + greet + "</h1>";
+  out += '<p class="muted">' + (todaySecs > 0 ? "Hoje você já esteve " + fmtDur(todaySecs) + " com Deus." : "Reserve um tempo para estar com Deus.") + "</p>";
+  out += '<div class="card hero" style="margin-top:14px">';
+  out += '<div class="clock" id="clock">' + fmtClock(elapsedMs()) + "</div>";
+  out += '<div class="state"><span class="dot ' + (st === "run" ? "run" : (st === "pause" ? "pause" : "")) + '"></span>' +
+    (st === "run" ? "Em andamento" : (st === "pause" ? "Pausado" : "Pronto para começar")) + "</div>";
+  if (st === "idle") {
+    out += '<button class="btn primary block" data-a="t-start">Iniciar devocional</button>';
+  } else {
+    out += '<div class="grid2">' +
+      (st === "run" ? '<button class="btn" data-a="t-pause">Pausar</button>' : '<button class="btn" data-a="t-resume">Retomar</button>') +
+      '<button class="btn primary" data-a="t-finish">Finalizar</button></div>';
+  }
+  out += '<div class="center" style="margin-top:8px"><button class="link" data-a="m-add">Registrar um devocional que já fiz</button></div>';
+  out += "</div>";
+  var dayN = Math.floor(Date.now() / 86400000);
+  out += '<div class="card"><p class="prompt" style="margin:0">' + esc(PROMPTS[dayN % PROMPTS.length]) + "</p></div>";
+
+  // últimos 7 dias
+  var days = [], max = 1, i;
+  for (i = 6; i >= 0; i--) {
+    var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i);
+    var secs = sumSecs(groups[dk(d)] || []);
+    days.push({ l: DOW[d.getDay()], s: secs });
+    if (secs > max) max = secs;
+  }
+  out += '<div class="card"><div class="row between"><h2 style="margin:0">Últimos 7 dias</h2>' +
+    '<span class="tag">' + streak() + " dia" + (streak() === 1 ? "" : "s") + " seguido" + (streak() === 1 ? "" : "s") + "</span></div>" +
+    '<div class="bars">' + days.map(function (x) {
+      var hgt = x.s > 0 ? Math.max(8, Math.round(x.s / max * 100)) : 4;
+      return '<div class="bar"><i class="' + (x.s ? "" : "zero") + '" style="height:' + hgt + '%" title="' + fmtDur(x.s) + '"></i><span>' + x.l + "</span></div>";
+    }).join("") + "</div></div>";
+
+  // último registro
+  var last = db.sessions.slice().sort(function (a, b) { return b.start - a.start; })[0];
+  if (last) {
+    out += '<div class="card"><h2>Último registro</h2><p class="small muted">' + fmtDateBR(dk(last.start)) + " às " + fmtTime(last.start) + " · " + fmtDur(last.secs) +
+      (passageLabel(last) ? " · " + esc(passageLabel(last)) : "") + "</p>" +
+      (last.note ? "<p>" + esc(last.note) + "</p>" : '<p class="muted small">Sem anotação.</p>') + "</div>";
+  }
+  return out;
+}
+
+function viewCal() {
+  var groups = groupByDate(), keys = Object.keys(groups).sort();
+  var first = keys[0] || null, today = dk(Date.now());
+  var y = cal.y, m = cal.m, startDow = new Date(y, m, 1).getDay(), dim = new Date(y, m + 1, 0).getDate();
+  var doneDays = 0, monthSecs = 0, cells = "", i, d;
+  for (i = 0; i < startDow; i++) cells += '<div class="day empty"></div>';
+  for (d = 1; d <= dim; d++) {
+    var k = y + "-" + p2(m + 1) + "-" + p2(d), list = groups[k], cls = "day", sub = "";
+    if (list) { cls += " done"; doneDays++; var s = sumSecs(list); monthSecs += s; sub = Math.max(1, Math.round(s / 60)) + "m"; }
+    else if (k > today) cls += " future";
+    else if (first && k >= first && k < today) cls += " missed";
+    if (k === today) cls += " today";
+    if (k === selDay) cls += " sel";
+    cells += '<button class="' + cls + '" data-a="cal-sel" data-k="' + k + '">' + d + "<small>" + sub + "</small></button>";
+  }
+  var out = '<div class="cal-head"><button class="btn small" data-a="cal-prev" aria-label="Mês anterior">‹</button>' +
+    '<div class="center"><div class="cal-title">' + MONTHS[m] + " " + y + '</div><div class="small muted">' + doneDays + " dia" + (doneDays === 1 ? "" : "s") + " com devocional · " + fmtDur(monthSecs) + "</div></div>" +
+    '<button class="btn small" data-a="cal-next" aria-label="Próximo mês">›</button></div>';
+  out += '<div class="card"><div class="cal">' + DOW.map(function (x) { return '<div class="dow">' + x + "</div>"; }).join("") + cells + "</div>" +
+    '<div class="legend"><span><b style="background:var(--fill)"></b>Fez devocional</span>' +
+    '<span><b style="background:var(--bg);border:1px solid var(--line)"></b>Não registrado</span>' +
+    '<span><b style="outline:2px solid var(--accent)"></b>Hoje</span></div></div>';
+  out += '<div class="center" style="margin-bottom:12px"><button class="link" data-a="cal-today">Ir para hoje</button></div>';
+
+  var list2 = groups[selDay] || [];
+  out += '<div class="card"><div class="row between"><h2 style="margin:0">' + fmtDateBR(selDay) + "</h2>" +
+    '<button class="btn small" data-a="m-add" data-k="' + selDay + '">+ Registrar</button></div>';
+  if (!list2.length) out += '<p class="empty-msg">Nenhum devocional registrado neste dia.</p>';
+  else list2.forEach(function (s) {
+    out += '<div class="sess"><div class="row between"><b>' + fmtTime(s.start) + " · " + fmtDur(s.secs) + "</b>" +
+      '<button class="link" style="color:var(--danger)" data-a="s-del" data-id="' + esc(s.id) + '">Excluir</button></div>' +
+      (passageLabel(s) ? '<p class="small muted" style="margin:2px 0">' + esc(passageLabel(s)) + "</p>" : "") +
+      (s.note ? "<p style='margin:6px 0 0'>" + esc(s.note) + "</p>" : "") + "</div>";
+  });
+  out += "</div>";
+  return out;
+}
+
+function bookProgress(i) { return readOf(i).length; }
+function viewBiblia() {
+  var read = 0, booksDone = 0;
+  BOOKS.forEach(function (b, i) { var n = bookProgress(i); read += n; if (n === b[1]) booksDone++; });
+  var pct = Math.round(read / TOTAL_CHAPTERS * 100);
+  var out = "<h1>Leitura da Bíblia</h1>";
+  out += '<div class="card"><div class="row between"><b>' + read + " de " + TOTAL_CHAPTERS + ' capítulos</b><span class="tag ' + (pct === 100 ? "ok" : "") + '">' + pct + '%</span></div>' +
+    '<div class="progress" style="margin:10px 0 8px"><div style="width:' + pct + '%"></div></div>' +
+    '<p class="small muted" style="margin:0">' + booksDone + " de 66 livros concluídos</p></div>";
+  out += '<div class="seg"><button class="' + (bibFilter === "AT" ? "on" : "") + '" data-a="bib-f" data-f="AT">Antigo Testamento</button>' +
+    '<button class="' + (bibFilter === "NT" ? "on" : "") + '" data-a="bib-f" data-f="NT">Novo Testamento</button></div><div style="height:8px"></div>';
+  BOOKS.forEach(function (b, i) {
+    if (b[2] !== bibFilter) return;
+    var n = bookProgress(i), done = n === b[1];
+    out += '<button class="book" data-a="bk-open" data-b="' + i + '"><div class="top"><span class="name">' + esc(b[0]) + (done ? " ✓" : "") +
+      '</span><span class="small muted">' + n + "/" + b[1] + '</span></div><div class="progress ' + (done ? "done" : "") + '"><div style="width:' + Math.round(n / b[1] * 100) + '%"></div></div></button>';
+  });
+  return out;
+}
+function bookSheet(i) {
+  var b = BOOKS[i], set = {}; readOf(i).forEach(function (n) { set[n] = 1; });
+  var n = Object.keys(set).length, h = "";
+  h += '<div class="row between"><h2 style="margin:0">' + esc(b[0]) + '</h2><span class="small muted" id="bk-count">' + n + "/" + b[1] + "</span></div>";
+  h += '<div class="progress" style="margin:10px 0"><div id="bk-bar" style="width:' + Math.round(n / b[1] * 100) + '%"></div></div>';
+  h += '<p class="small muted">Toque nos capítulos que você já leu.</p><div class="chaps">';
+  for (var c = 1; c <= b[1]; c++) h += '<button class="chap' + (set[c] ? " on" : "") + '" data-a="chap" data-b="' + i + '" data-c="' + c + '">' + c + "</button>";
+  h += '</div><div class="grid2"><button class="btn" data-a="bk-all" data-b="' + i + '">Marcar tudo</button><button class="btn" data-a="bk-clear" data-b="' + i + '">Limpar</button></div>';
+  h += '<div class="center" style="margin-top:10px"><button class="link" data-a="close">Fechar</button></div>';
+  return h;
+}
+function updateBookSheet(i) {
+  var b = BOOKS[i], set = {}; readOf(i).forEach(function (n) { set[n] = 1; });
+  var n = Object.keys(set).length;
+  var btns = document.querySelectorAll("#sheet .chap");
+  for (var k = 0; k < btns.length; k++) btns[k].classList.toggle("on", !!set[+btns[k].dataset.c]);
+  var c = $("#bk-count"); if (c) c.textContent = n + "/" + b[1];
+  var bar = $("#bk-bar"); if (bar) bar.style.width = Math.round(n / b[1] * 100) + "%";
+}
+
+function viewOracao() {
+  var list = db.prayers.slice().sort(function (a, b) { return b.created - a.created; });
+  var open = list.filter(function (p) { return !p.answered; }), done = list.filter(function (p) { return p.answered; });
+  var shown = prFilter === "open" ? open : done;
+  var out = "<h1>Oração</h1>";
+  out += '<div class="card"><label for="pr-text" style="margin-top:0">Novo pedido ou gratidão</label>' +
+    '<textarea id="pr-text" placeholder="Pelo que você quer orar?"></textarea>' +
+    '<label for="pr-cat">Categoria</label><select id="pr-cat">' + CATS.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("") + "</select>" +
+    '<button class="btn primary block" style="margin-top:12px" data-a="pr-add">Adicionar</button></div>';
+  out += '<div class="seg"><button class="' + (prFilter === "open" ? "on" : "") + '" data-a="pr-f" data-f="open">Em oração (' + open.length + ')</button>' +
+    '<button class="' + (prFilter === "done" ? "on" : "") + '" data-a="pr-f" data-f="done">Respondidas (' + done.length + ")</button></div>";
+  out += '<div class="card" style="margin-top:10px">';
+  if (!shown.length) out += '<p class="empty-msg">' + (prFilter === "open" ? "Nenhum pedido em aberto." : "Nenhuma oração respondida registrada ainda.") + "</p>";
+  shown.forEach(function (p) {
+    out += '<div class="item"><div class="grow"><p style="margin:0 0 4px">' + esc(p.text) + '</p><span class="tag ' + (p.answered ? "ok" : "") + '">' + esc(p.cat || "Outros") + "</span> " +
+      '<span class="small muted">' + fmtDateBR(dk(p.created)) + (p.answered ? " · respondida em " + fmtDateBR(dk(p.answered)) : "") + "</span></div>" +
+      '<div style="display:flex;flex-direction:column;gap:6px"><button class="btn small" data-a="pr-toggle" data-id="' + esc(p.id) + '">' + (p.answered ? "Reabrir" : "Respondida") + "</button>" +
+      '<button class="btn small danger" data-a="pr-del" data-id="' + esc(p.id) + '">Excluir</button></div></div>';
+  });
+  out += "</div>";
+  return out;
+}
+
+function viewMais() {
+  var groups = groupByDate(), n = new Date();
+  var mk = n.getFullYear() + "-" + p2(n.getMonth() + 1);
+  var mDays = 0, mSecs = 0, wSecs = 0, hours = {}, total = db.sessions.length, all = 0;
+  Object.keys(groups).forEach(function (k) { if (k.indexOf(mk) === 0) { mDays++; mSecs += sumSecs(groups[k]); } });
+  var weekAgo = Date.now() - 7 * 86400000;
+  db.sessions.forEach(function (s) {
+    all += s.secs; if (s.start >= weekAgo) wSecs += s.secs;
+    var hh = new Date(s.start).getHours(); hours[hh] = (hours[hh] || 0) + 1;
+  });
+  var best = null; Object.keys(hours).forEach(function (h) { if (best === null || hours[h] > hours[best]) best = h; });
+  var read = 0, booksDone = 0; BOOKS.forEach(function (b, i) { var c = bookProgress(i); read += c; if (c === b[1]) booksDone++; });
+  var ans = db.prayers.filter(function (p) { return p.answered; }).length;
+
+  var out = "<h1>Mais</h1>";
+  out += "<h3>Estatísticas</h3><div class='card'><div class='stat'>" +
+    "<div><b>" + mDays + "</b><span>dias com devocional neste mês</span></div>" +
+    "<div><b>" + fmtDur(mSecs) + "</b><span>tempo neste mês</span></div>" +
+    "<div><b>" + fmtDur(wSecs) + "</b><span>últimos 7 dias</span></div>" +
+    "<div><b>" + (total ? fmtDur(all / total) : "—") + "</b><span>média por devocional</span></div>" +
+    "<div><b>" + (best !== null ? p2(+best) + "h" : "—") + "</b><span>horário mais frequente</span></div>" +
+    "<div><b>" + total + "</b><span>devocionais registrados</span></div>" +
+    "<div><b>" + read + "</b><span>capítulos lidos</span></div>" +
+    "<div><b>" + booksDone + "/66</b><span>livros concluídos</span></div>" +
+    "<div><b>" + db.prayers.length + "</b><span>pedidos de oração</span></div>" +
+    "<div><b>" + ans + "</b><span>orações respondidas</span></div></div></div>";
+
+  out += "<h3>Versículos para memorizar</h3><div class='card'>";
+  if (!db.verses.length) out += '<p class="empty-msg" style="padding-top:0">Nenhum versículo ainda.</p>';
+  db.verses.forEach(function (v) {
+    out += '<div class="item"><div class="grow"><b>' + esc(v.ref) + "</b>" + (v.text ? '<p style="margin:4px 0 0">' + esc(v.text) + "</p>" : "") +
+      (v.done ? '<span class="tag ok">Memorizado</span>' : "") + "</div>" +
+      '<div style="display:flex;flex-direction:column;gap:6px"><button class="btn small" data-a="vs-toggle" data-id="' + esc(v.id) + '">' + (v.done ? "Desmarcar" : "Memorizei") + "</button>" +
+      '<button class="btn small danger" data-a="vs-del" data-id="' + esc(v.id) + '">Excluir</button></div></div>';
+  });
+  out += '<label for="vs-ref">Referência (ex.: Salmos 23:1)</label><input id="vs-ref" type="text">' +
+    '<label for="vs-text">Texto (opcional, digite na versão de sua preferência)</label><textarea id="vs-text" style="min-height:70px"></textarea>' +
+    '<button class="btn block" style="margin-top:10px" data-a="vs-add">Adicionar versículo</button></div>';
+
+  out += "<h3>Aparência</h3><div class='card'><div class='seg' style='margin:0'>" +
+    ["auto|Automático", "light|Claro", "dark|Escuro"].map(function (x) {
+      var a = x.split("|"); return '<button class="' + (db.theme === a[0] ? "on" : "") + '" data-a="theme" data-v="' + a[0] + '">' + a[1] + "</button>";
+    }).join("") + "</div></div>";
+
+  out += "<h3>Seus dados</h3><div class='card'><p class='small muted'>Tudo fica salvo somente neste aparelho. Faça backup de vez em quando para não perder seus registros.</p>" +
+    '<div class="grid2"><button class="btn" data-a="exp">Exportar backup</button><button class="btn" data-a="imp">Importar backup</button></div>' +
+    '<input type="file" id="imp-file" accept="application/json,.json" style="display:none">' +
+    '<div class="center" style="margin-top:10px"><button class="link" style="color:var(--danger)" data-a="reset">Apagar todos os dados</button></div></div>';
+  return out;
+}
+
+/* ============ Render ============ */
+function render() {
+  var y = window.scrollY;
+  var v = { hoje: viewHoje, cal: viewCal, biblia: viewBiblia, oracao: viewOracao, mais: viewMais }[tab];
+  $("#page").innerHTML = v();
+  ["hoje", "cal", "biblia", "oracao", "mais"].forEach(function (t) { $("#n-" + t).classList.toggle("on", t === tab); });
+  var dark = db.theme;
+  if (dark === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", dark);
+  window.scrollTo(0, y);
+}
+
+/* ============ Ações ============ */
+function exportData() {
+  var blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "devocional-backup-" + dk(Date.now()) + ".json";
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast("Backup gerado.");
+}
+function importData(file) {
+  var r = new FileReader();
+  r.onload = function () {
+    var d;
+    try { d = JSON.parse(String(r.result)); } catch (e) { toast("Arquivo inválido."); return; }
+    if (!d || typeof d !== "object" || !("sessions" in d || "read" in d || "prayers" in d)) { toast("Este não parece um backup do Devocional."); return; }
+    if (!confirm("Importar este backup vai substituir os dados atuais. Continuar?")) return;
+    db = normalize(d); save(); render(); toast("Backup importado.");
+  };
+  r.onerror = function () { toast("Não foi possível ler o arquivo."); };
+  r.readAsText(file);
+}
+
+document.addEventListener("click", function (e) {
+  if (e.target.id === "modal") { closeModal(); return; }
+  var el = e.target.closest("[data-a]"); if (!el) return;
+  var a = el.dataset.a, id = el.dataset.id, i;
+  switch (a) {
+    case "tab": tab = el.dataset.t; render(); window.scrollTo(0, 0); break;
+    case "t-start": timerStart(); break;
+    case "t-pause": timerPause(); break;
+    case "t-resume": timerResume(); break;
+    case "t-finish": timerPause(); openFinish(); break;
+    case "s-save": saveFinish(); break;
+    case "s-back": closeModal(); break;
+    case "s-discard": if (confirm("Descartar este tempo sem salvar?")) { db.timer = null; save(); closeModal(); } break;
+    case "m-add": openManual(el.dataset.k); break;
+    case "m-save": saveManual(); break;
+    case "close": closeModal(); break;
+    case "s-del":
+      if (confirm("Excluir este registro?")) { db.sessions = db.sessions.filter(function (s) { return s.id !== id; }); save(); render(); }
+      break;
+    case "cal-prev": cal.m--; if (cal.m < 0) { cal.m = 11; cal.y--; } render(); break;
+    case "cal-next": cal.m++; if (cal.m > 11) { cal.m = 0; cal.y++; } render(); break;
+    case "cal-today": cal = { y: new Date().getFullYear(), m: new Date().getMonth() }; selDay = dk(Date.now()); render(); break;
+    case "cal-sel": selDay = el.dataset.k; render(); break;
+    case "bib-f": bibFilter = el.dataset.f; render(); window.scrollTo(0, 0); break;
+    case "bk-open": i = +el.dataset.b; openModal(bookSheet(i), { type: "book", b: i }); break;
+    case "chap":
+      i = +el.dataset.b;
+      var c = +el.dataset.c, cur = readOf(i), pos = cur.indexOf(c);
+      if (pos >= 0) cur.splice(pos, 1); else cur.push(c);
+      db.read[i] = cur.sort(function (x, y) { return x - y; }); save(); updateBookSheet(i);
+      break;
+    case "bk-all": i = +el.dataset.b; markRange(i, 1, BOOKS[i][1]); save(); updateBookSheet(i); break;
+    case "bk-clear": i = +el.dataset.b; db.read[i] = []; save(); updateBookSheet(i); break;
+    case "pr-f": prFilter = el.dataset.f; render(); break;
+    case "pr-add":
+      var tx = $("#pr-text").value.trim(); if (!tx) { toast("Escreva o pedido primeiro."); break; }
+      db.prayers.push({ id: uid(), text: tx, cat: $("#pr-cat").value, created: Date.now(), answered: null });
+      save(); prFilter = "open"; render(); toast("Pedido adicionado.");
+      break;
+    case "pr-toggle":
+      db.prayers.forEach(function (p) { if (p.id === id) p.answered = p.answered ? null : Date.now(); });
+      save(); render();
+      break;
+    case "pr-del":
+      if (confirm("Excluir este pedido?")) { db.prayers = db.prayers.filter(function (p) { return p.id !== id; }); save(); render(); }
+      break;
+    case "vs-add":
+      var ref = $("#vs-ref").value.trim(); if (!ref) { toast("Informe a referência."); break; }
+      db.verses.push({ id: uid(), ref: ref, text: $("#vs-text").value.trim(), done: false }); save(); render();
+      break;
+    case "vs-toggle": db.verses.forEach(function (v) { if (v.id === id) v.done = !v.done; }); save(); render(); break;
+    case "vs-del": if (confirm("Excluir este versículo?")) { db.verses = db.verses.filter(function (v) { return v.id !== id; }); save(); render(); } break;
+    case "theme": db.theme = el.dataset.v; save(); render(); break;
+    case "exp": exportData(); break;
+    case "imp": $("#imp-file").click(); break;
+    case "reset":
+      if (confirm("Apagar TODOS os dados do aplicativo? Isso não pode ser desfeito.") && confirm("Tem certeza? Faça um backup antes se quiser guardar algo.")) {
+        db = normalize(null); save(); render(); toast("Dados apagados.");
       }
-      return streak;
-    }
+      break;
+  }
+});
+document.addEventListener("change", function (e) {
+  if (e.target.id === "imp-file" && e.target.files && e.target.files[0]) { importData(e.target.files[0]); e.target.value = ""; }
+});
+document.addEventListener("visibilitychange", function () { if (!document.hidden) { var c = $("#clock"); if (c) c.textContent = fmtClock(elapsedMs()); } });
 
-    // --- LÓGICA: DEVOCIONAL (SOAP) ---
-    document.getElementById('devocional-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const newDev = {
-        id: Date.now(),
-        passage: document.getElementById('dev-passage').value,
-        date: document.getElementById('dev-date').value,
-        scripture: document.getElementById('dev-scripture').value,
-        observation: document.getElementById('dev-observation').value,
-        application: document.getElementById('dev-application').value,
-        prayer: document.getElementById('dev-prayer').value
-      };
+/* ============ Início ============ */
+render();
+if (db.timer && db.timer.since) { /* cronômetro retomado automaticamente após reabrir */ }
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+}
+window.__devocional = { BOOKS: BOOKS, TOTAL_CHAPTERS: TOTAL_CHAPTERS };
 
-      const list = getData('devotionals');
-      list.unshift(newDev);
-      setData('devotionals', list);
-
-      e.target.reset();
-      document.getElementById('dev-date').valueAsDate = new Date();
-      loadDevotionals();
-    });
-
-    function loadDevotionals() {
-      const list = getData('devotionals');
-      const container = document.getElementById('devocional-list');
-      container.innerHTML = '';
-
-      if (!list.length) {
-        container.innerHTML = `<div style="text-align:center; color: var(--text-muted); padding: 20px;">Nenhum devocional registrado ainda.</div>`;
-        return;
-      }
-
-      list.forEach(dev => {
-        const card = document.createElement('div');
-        card.className = 'entry-card';
-        card.innerHTML = `
-          <div class="entry-header">
-            <div>
-              <span class="soap-tag">Método S.O.A.P</span>
-              <div class="entry-title">${dev.passage}</div>
-            </div>
-            <div class="entry-date">${dev.date.split('-').reverse().join('/')}</div>
-          </div>
-          <div class="verse-quote">"${dev.scripture}"</div>
-          ${dev.observation ? `<div style="margin-bottom: 10px;"><strong>Observação:</strong><br>${dev.observation}</div>` : ''}
-          <div style="margin-bottom: 10px;"><strong>Aplicação Pessoal:</strong><br>${dev.application}</div>
-          ${dev.prayer ? `<div style="margin-bottom: 10px; font-style: italic; color: var(--gold-light);"><strong>Oração:</strong><br>${dev.prayer}</div>` : ''}
-          <div class="action-row">
-            <button class="btn-danger-sm" onclick="deleteItem('devotionals', ${dev.id}, loadDevotionals)">Excluir Devocional</button>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    // --- LÓGICA: LEITURA DOS 66 LIVROS ---
-    function loadBibleProgress() {
-      const readBooks = getData('read_books');
-      
-      const renderGrid = (books, gridId) => {
-        const grid = document.getElementById(gridId);
-        grid.innerHTML = '';
-        books.forEach(b => {
-          const isChecked = readBooks.includes(b);
-          const item = document.createElement('label');
-          item.className = `book-item ${isChecked ? 'checked' : ''}`;
-          item.innerHTML = `
-            <input type="checkbox" value="${b}" ${isChecked ? 'checked' : ''} onchange="toggleBook('${b}')">
-            <span>${b}</span>
-          `;
-          grid.appendChild(item);
-        });
-      };
-
-      renderGrid(otBooks, 'ot-grid');
-      renderGrid(ntBooks, 'nt-grid');
-
-      const count = readBooks.length;
-      const percent = Math.round((count / 66) * 100);
-      document.getElementById('bible-summary').innerText = `${count} / 66 Lidos (${percent}%)`;
-      document.getElementById('bible-progress-bar').style.width = `${percent}%`;
-    }
-
-    function toggleBook(bookName) {
-      let readBooks = getData('read_books');
-      if (readBooks.includes(bookName)) {
-        readBooks = readBooks.filter(b => b !== bookName);
-      } else {
-        readBooks.push(bookName);
-      }
-      setData('read_books', readBooks);
-      loadBibleProgress();
-    }
-
-    // --- LÓGICA: CENTRAL DE ORAÇÃO ---
-    document.getElementById('prayer-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const newPrayer = {
-        id: Date.now(),
-        title: document.getElementById('prayer-title').value,
-        category: document.getElementById('prayer-category').value,
-        desc: document.getElementById('prayer-desc').value,
-        date: new Date().toISOString().split('T')[0],
-        answered: false,
-        testimony: ''
-      };
-
-      const list = getData('prayers');
-      list.unshift(newPrayer);
-      setData('prayers', list);
-
-      e.target.reset();
-      loadPrayers();
-    });
-
-    function loadPrayers() {
-      const list = getData('prayers');
-      const container = document.getElementById('prayer-list');
-      container.innerHTML = '';
-
-      if (!list.length) {
-        container.innerHTML = `<div style="text-align:center; color: var(--text-muted); padding: 20px;">Nenhum pedido de oração cadastrado.</div>`;
-        return;
-      }
-
-      list.forEach(p => {
-        const card = document.createElement('div');
-        card.className = `prayer-card ${p.answered ? 'answered' : ''}`;
-        card.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-            <div>
-              <span class="prayer-badge ${p.answered ? 'badge-answered' : 'badge-pending'}">${p.answered ? '✓ Resposta de Oração' : 'Em Clamor'}</span>
-              <span style="font-size:0.75rem; color:var(--text-muted); margin-left: 8px;">• ${p.category}</span>
-              <h3 style="font-family: var(--font-title); color: var(--gold); margin-top: 4px;">${p.title}</h3>
-            </div>
-            <span style="font-size:0.8rem; color:var(--text-muted);">${p.date.split('-').reverse().join('/')}</span>
-          </div>
-          ${p.desc ? `<p style="margin-top: 8px; font-size: 0.95rem;">${p.desc}</p>` : ''}
-          ${p.answered && p.testimony ? `<div style="margin-top: 10px; background: #131c15; padding: 10px; border-radius: 4px; border-left: 2px solid var(--accent-green); font-style: italic;"><strong>Testemunho:</strong> ${p.testimony}</div>` : ''}
-          
-          <div class="action-row" style="margin-top: 12px;">
-            ${!p.answered ? `<button class="btn-secondary" style="font-size:0.78rem;" onclick="markAnswered(${p.id})">Markar como Atendida ✨</button>` : ''}
-            <button class="btn-danger-sm" onclick="deleteItem('prayers', ${p.id}, loadPrayers)">Excluir</button>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    function markAnswered(id) {
-      const testimony = prompt("Glória a Deus! Quer registrar um breve testemunho de como Deus respondeu esta oração?");
-      const list = getData('prayers');
-      const prayer = list.find(p => p.id === id);
-      if (prayer) {
-        prayer.answered = true;
-        prayer.testimony = testimony || 'Oração atendida pelo Senhor!';
-        setData('prayers', list);
-        loadPrayers();
-      }
-    }
-
-    // --- LÓGICA: CADERNO DE ESTUDOS ---
-    document.getElementById('study-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const newStudy = {
-        id: Date.now(),
-        title: document.getElementById('study-title').value,
-        tags: document.getElementById('study-tags').value.split(',').map(t => t.trim()).filter(Boolean),
-        content: document.getElementById('study-content').value,
-        date: new Date().toISOString().split('T')[0]
-      };
-
-      const list = getData('studies');
-      list.unshift(newStudy);
-      setData('studies', list);
-
-      e.target.reset();
-      loadStudies();
-    });
-
-    function loadStudies() {
-      const list = getData('studies');
-      const container = document.getElementById('study-list');
-      container.innerHTML = '';
-
-      if (!list.length) {
-        container.innerHTML = `<div style="text-align:center; color: var(--text-muted); padding: 20px;">Nenhum estudo cadastrado.</div>`;
-        return;
-      }
-
-      list.forEach(s => {
-        const card = document.createElement('div');
-        card.className = 'entry-card';
-        card.innerHTML = `
-          <div class="entry-header">
-            <div>
-              <div class="entry-title">${s.title}</div>
-              <div style="margin-top: 4px;">
-                ${s.tags.map(t => `<span class="soap-tag">${t}</span>`).join(' ')}
-              </div>
-            </div>
-            <div class="entry-date">${s.date.split('-').reverse().join('/')}</div>
-          </div>
-          <div class="entry-body">${s.content}</div>
-          <div class="action-row">
-            <button class="btn-danger-sm" onclick="deleteItem('studies', ${s.id}, loadStudies)">Excluir Estudo</button>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    // --- FUNÇÕES AUXILIARES: EXCLUSÃO E BACKUP ---
-    function deleteItem(key, id, reloadFn) {
-      if (confirm('Deseja realmente apagar este registro?')) {
-        let list = getData(key);
-        list = list.filter(item => item.id !== id);
-        setData(key, list);
-        reloadFn();
-      }
-    }
-
-    function exportData() {
-      const fullBackup = {
-        devotionals: getData('devotionals'),
-        read_books: getData('read_books'),
-        prayers: getData('prayers'),
-        studies: getData('studies')
-      };
-
-      const blob = new Blob([JSON.stringify(fullBackup, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `backup_devocional_${new Date().toISOString().split('T')[0]}.json`;
-      a.click();
-    }
-
-    function importData(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (data.devotionals) setData('devotionals', data.devotionals);
-          if (data.read_books) setData('read_books', data.read_books);
-          if (data.prayers) setData('prayers', data.prayers);
-          if (data.studies) setData('studies', data.studies);
-
-          alert('Dados importados com sucesso!');
-          location.reload();
-        } catch (err) {
-          alert('Arquivo JSON inválido.');
-        }
-      };
-      reader.readAsText(file);
-    }
-  </script>
+})();
+</script>
 </body>
 </html>

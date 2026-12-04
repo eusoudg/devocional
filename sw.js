@@ -1,4 +1,4 @@
-const CACHE = "devocional-v6";
+const CACHE = "devocional-v7";
 const STATE = "devocional-state";
 const FILES = [
   "./",

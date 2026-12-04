@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#2563eb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Devocional">
-<title>Devocional</title>
+<meta name="apple-mobile-web-app-title" content="Kairós">
+<title>Kairós</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -202,6 +202,12 @@ nav button.on{color:var(--accent);background:var(--accent-soft);font-weight:800}
 }
 #toast.show{opacity:1}
 .warn{background:#fff4d6;color:#6b4e00;border:1px solid #ecd48a;border-radius:14px;padding:11px 13px;margin-bottom:12px;font-size:.88rem}
+.codebox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2rem;font-weight:800;letter-spacing:.12em;text-align:center;padding:18px 8px;background:var(--accent-soft);color:var(--accent);border-radius:16px;margin:14px 0;user-select:all;-webkit-user-select:all}
+.sync-st{font-size:.8rem;color:var(--muted)}
+.sync-st.err{color:var(--danger)}
+.warn.soft{display:flex;align-items:center;justify-content:space-between;gap:10px}
+:root[data-theme="dark"] .warn{background:#3a3115;color:#f2dc9b;border-color:#5a4c1c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .warn{background:#3a3115;color:#f2dc9b;border-color:#5a4c1c}}
 </style>
 </head>
 <body>
@@ -261,7 +267,7 @@ var PROMPTS = [
 var KEY = "devocional_v1";
 var storageOK = true;
 
-function normalize(d) {
+function normalizeBase(d) {
   d = (d && typeof d === "object" && !Array.isArray(d)) ? d : {};
   var t = null;
   if (d.timer && typeof d.timer === "object" && isFinite(d.timer.started) && isFinite(d.timer.acc)) {
@@ -275,6 +281,11 @@ function normalize(d) {
     prayers: (Array.isArray(d.prayers) ? d.prayers : []).filter(function (p) { return p && typeof p.text === "string"; }),
     verses: (Array.isArray(d.verses) ? d.verses : []).filter(function (v) { return v && typeof v.ref === "string"; }),
     timer: t,
+    reminder: {
+      on: !!(d.reminder && d.reminder.on),
+      hour: (d.reminder && Number.isInteger(d.reminder.hour) && d.reminder.hour >= 0 && d.reminder.hour <= 21) ? d.reminder.hour : 8,
+      bg: !!(d.reminder && d.reminder.bg)
+    },
     theme: (d.theme === "light" || d.theme === "dark") ? d.theme : "auto"
   };
 }
@@ -284,10 +295,50 @@ function loadDB() {
   if (raw) { try { d = JSON.parse(raw); } catch (e) { d = null; } }
   return normalize(d);
 }
+function cleanTomb(o) {
+  var r = {};
+  if (o && typeof o === "object" && !Array.isArray(o)) Object.keys(o).forEach(function (k) { if (o[k] && isFinite(o[k].u)) r[k] = { u: +o[k].u }; });
+  return r;
+}
+function validAccount(a) {
+  return (a && typeof a.code === "string" && /^[A-HJ-NP-Z2-9]{10}$/.test(a.code)) ? { code: a.code, noted: !!a.noted, synced: !!a.synced } : null;
+}
+function normalize(d) {
+  var r = normalizeBase(d);
+  d = (d && typeof d === "object" && !Array.isArray(d)) ? d : {};
+  r.sessions.forEach(function (x) { if (typeof x.id !== "string" || !x.id) x.id = uid(); if (!isFinite(x.u)) x.u = x.start; });
+  r.prayers.forEach(function (x) { if (typeof x.id !== "string" || !x.id) x.id = uid(); if (!isFinite(x.u)) x.u = isFinite(x.created) ? x.created : 1; });
+  r.verses.forEach(function (x) { if (typeof x.id !== "string" || !x.id) x.id = uid(); if (!isFinite(x.u)) x.u = 1; });
+  var t = (d.tomb && typeof d.tomb === "object") ? d.tomb : {};
+  r.tomb = { sessions: cleanTomb(t.sessions), prayers: cleanTomb(t.prayers), verses: cleanTomb(t.verses) };
+  r.readU = {};
+  if (d.readU && typeof d.readU === "object" && !Array.isArray(d.readU)) Object.keys(d.readU).forEach(function (k) { if (isFinite(d.readU[k])) r.readU[k] = +d.readU[k]; });
+  r.timerU = isFinite(d.timerU) ? +d.timerU : (r.timer ? r.timer.started : 0);
+  r.account = validAccount(d.account);
+  return r;
+}
 var db = loadDB();
-function save() {
+function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(db)); }
   catch (e) { storageOK = false; }
+}
+function save(noSync) {
+  persist();
+  writeState();
+  if (!noSync) scheduleSync();
+}
+/* Cópia mínima do estado para o service worker decidir se avisa (ele não lê localStorage) */
+function writeState() {
+  try {
+    if (!("caches" in window)) return;
+    var seen = {}, days = [];
+    db.sessions.forEach(function (s) { var k = dk(s.start); if (!seen[k]) { seen[k] = 1; days.push(k); } });
+    days.sort(); days = days.slice(-14);
+    var st = { enabled: !!db.reminder.on, hour: db.reminder.hour, until: 22, days: days };
+    caches.open("devocional-state").then(function (c) {
+      return c.put("state.json", new Response(JSON.stringify(st), { headers: { "Content-Type": "application/json" } }));
+    }).catch(function () {});
+  } catch (e) {}
 }
 (function testStorage() {
   try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); } catch (e) { storageOK = false; }
@@ -335,11 +386,25 @@ function readOf(i) {
   a.forEach(function (n) { if (Number.isInteger(n) && n >= 1 && n <= max && !seen[n]) { seen[n] = 1; out.push(n); } });
   return out;
 }
+function setChapter(b, c, on, u) {
+  var cur = readOf(b), i = cur.indexOf(c);
+  if (on && i < 0) cur.push(c);
+  if (!on && i >= 0) cur.splice(i, 1);
+  db.read[b] = cur.sort(function (x, y) { return x - y; });
+  db.readU[b + ":" + c] = u;
+}
 function markRange(i, from, to) {
-  var set = {};
+  var set = {}, now = Date.now();
   readOf(i).forEach(function (n) { set[n] = 1; });
-  for (var c = from; c <= to; c++) set[c] = 1;
-  db.read[i] = Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+  for (var c = from; c <= to; c++) if (!set[c]) setChapter(i, c, true, now);
+}
+function removeItem(name, id) {
+  db[name] = db[name].filter(function (x) { return x.id !== id; });
+  db.tomb[name][id] = { u: Date.now() };
+}
+function upsertSession(rec) {
+  db.sessions = db.sessions.filter(function (x) { return x.id !== rec.id; });
+  db.sessions.push(rec);
 }
 function passageLabel(s) {
   if (typeof s.book !== "number" || !BOOKS[s.book]) return "";
@@ -370,9 +435,9 @@ function elapsedMs() {
   var t = db.timer; if (!t) return 0;
   return t.acc + (t.since ? Date.now() - t.since : 0);
 }
-function timerStart() { db.timer = { started: Date.now(), acc: 0, since: Date.now() }; save(); render(); }
-function timerPause() { var t = db.timer; if (!t || !t.since) return; t.acc += Date.now() - t.since; t.since = null; save(); render(); }
-function timerResume() { var t = db.timer; if (!t || t.since) return; t.since = Date.now(); save(); render(); }
+function timerStart() { db.timer = { started: Date.now(), acc: 0, since: Date.now() }; db.timerU = Date.now(); save(); render(); }
+function timerPause() { var t = db.timer; if (!t || !t.since) return; t.acc += Date.now() - t.since; t.since = null; db.timerU = Date.now(); save(); render(); }
+function timerResume() { var t = db.timer; if (!t || t.since) return; t.since = Date.now(); db.timerU = Date.now(); save(); render(); }
 setInterval(function () {
   var c = $("#clock"); if (c) c.textContent = fmtClock(elapsedMs());
 }, 250);
@@ -439,11 +504,11 @@ function openManual(dateKey) {
 function saveFinish() {
   var ps = readPassage(); if (!ps.ok) { toast(ps.err); return; }
   var secs = modalCtx.secs, t = db.timer;
-  db.sessions.push({ id: uid(), start: t ? t.started : Date.now() - secs * 1000, secs: secs, book: ps.book, from: ps.from, to: ps.to, note: ps.note });
+  upsertSession({ id: t ? "t" + t.started : uid(), start: t ? t.started : Date.now() - secs * 1000, secs: secs, book: ps.book, from: ps.from, to: ps.to, note: ps.note, u: Date.now() });
   applyPassage(ps);
-  db.timer = null; save();
+  db.timer = null; db.timerU = Date.now(); save();
   selDay = dk(Date.now()); cal = { y: new Date().getFullYear(), m: new Date().getMonth() };
-  closeModal(); toast("Devocional salvo. Deus seja louvado!");
+  closeModal(); toast("Devocional salvo. Deus seja louvado!"); startAccount();
 }
 function saveManual() {
   var dv = $("#m-date").value, tv = $("#m-time").value || "08:00";
@@ -454,10 +519,10 @@ function saveManual() {
   var a = dv.split("-"), b = tv.split(":");
   var start = new Date(+a[0], +a[1] - 1, +a[2], +b[0] || 0, +b[1] || 0, 0).getTime();
   if (isNaN(start)) { toast("Data ou horário inválido."); return; }
-  db.sessions.push({ id: uid(), start: start, secs: mins * 60, book: ps.book, from: ps.from, to: ps.to, note: ps.note });
+  db.sessions.push({ id: uid(), start: start, secs: mins * 60, book: ps.book, from: ps.from, to: ps.to, note: ps.note, u: Date.now() });
   applyPassage(ps); save();
   selDay = dk(start); var sd = new Date(start); cal = { y: sd.getFullYear(), m: sd.getMonth() };
-  closeModal(); toast("Registro salvo.");
+  closeModal(); toast("Registro salvo."); startAccount();
 }
 
 /* ============ Telas ============ */
@@ -471,6 +536,7 @@ function viewHoje() {
   if (!storageOK) out += '<div class="warn">Este navegador não está permitindo salvar dados. Seus registros podem ser perdidos ao fechar. Abra o app em uma janela normal (não anônima).</div>';
   out += "<h1>" + greet + "</h1>";
   out += '<p class="muted">' + (todaySecs > 0 ? "Hoje você já esteve " + fmtDur(todaySecs) + " com Deus." : "Reserve um tempo para estar com Deus.") + "</p>";
+  out += accountNotice();
   out += '<div class="card hero" style="margin-top:14px">';
   out += '<div class="clock" id="clock">' + fmtClock(elapsedMs()) + "</div>";
   out += '<div class="state"><span class="dot ' + (st === "run" ? "run" : (st === "pause" ? "pause" : "")) + '"></span>' +
@@ -651,16 +717,397 @@ function viewMais() {
     '<label for="vs-text">Texto (opcional, digite na versão de sua preferência)</label><textarea id="vs-text" style="min-height:70px"></textarea>' +
     '<button class="btn block" style="margin-top:10px" data-a="vs-add">Adicionar versículo</button></div>';
 
+  out += accountCard();
+  out += reminderCard();
+
   out += "<h3>Aparência</h3><div class='card'><div class='seg' style='margin:0'>" +
     ["auto|Automático", "light|Claro", "dark|Escuro"].map(function (x) {
       var a = x.split("|"); return '<button class="' + (db.theme === a[0] ? "on" : "") + '" data-a="theme" data-v="' + a[0] + '">' + a[1] + "</button>";
     }).join("") + "</div></div>";
 
-  out += "<h3>Seus dados</h3><div class='card'><p class='small muted'>Tudo fica salvo somente neste aparelho. Faça backup de vez em quando para não perder seus registros.</p>" +
+  out += "<h3>Seus dados</h3><div class='card'><p class='small muted'>" + (db.account ? "Seus dados ficam neste aparelho e, criptografados, na sua conta Kairós. O backup em arquivo é opcional." : "Tudo fica salvo somente neste aparelho. Faça backup de vez em quando para não perder seus registros.") + "</p>" +
     '<div class="grid2"><button class="btn" data-a="exp">Exportar backup</button><button class="btn" data-a="imp">Importar backup</button></div>' +
     '<input type="file" id="imp-file" accept="application/json,.json" style="display:none">' +
     '<div class="center" style="margin-top:10px"><button class="link" style="color:var(--danger)" data-a="reset">Apagar todos os dados</button></div></div>';
   return out;
+}
+
+/* ============ Lembrete diário ============ */
+function reminderSupported() {
+  return ("serviceWorker" in navigator) && ("Notification" in window) && /^https?:$/.test(location.protocol);
+}
+function registerPeriodic(reg) {
+  if (!reg || !reg.periodicSync) return Promise.resolve(false);
+  return reg.periodicSync.register("lembrete-devocional", { minInterval: 6 * 3600 * 1000 })
+    .then(function () { return true; }, function () { return false; });
+}
+function enableReminder() {
+  if (!reminderSupported()) { toast("Lembretes só funcionam no app instalado pelo endereço https."); return; }
+  Notification.requestPermission().then(function (perm) {
+    if (perm !== "granted") { toast("Permissão negada. Ative as notificações nas configurações do site."); return; }
+    return navigator.serviceWorker.ready.then(function (reg) {
+      db.reminder.on = true;
+      return registerPeriodic(reg).then(function (ok) {
+        db.reminder.bg = ok; save(); render();
+        toast(ok ? "Lembrete diário ativado." : "Ativado, mas este aparelho pode não avisar com o app fechado.");
+      });
+    });
+  }).catch(function () { toast("Não foi possível ativar o lembrete."); });
+}
+function disableReminder() {
+  db.reminder.on = false; db.reminder.bg = false; save(); render();
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.ready.then(function (reg) {
+      if (reg.periodicSync && reg.periodicSync.unregister) reg.periodicSync.unregister("lembrete-devocional").catch(function () {});
+    }).catch(function () {});
+  }
+  toast("Lembrete desativado.");
+}
+function testReminder() {
+  if (!reminderSupported() || Notification.permission !== "granted") { toast("Ative o lembrete primeiro."); return; }
+  navigator.serviceWorker.ready.then(function (reg) {
+    return reg.showNotification("Hora do devocional", { body: "Este é um teste. Está funcionando!", icon: "icon-192.png", badge: "icon-192.png", tag: "devocional-teste", data: { url: "./index.html" } });
+  }).then(function () { toast("Notificação de teste enviada."); }).catch(function () { toast("Não foi possível enviar o teste."); });
+}
+function reminderCard() {
+  var r = db.reminder, h = "<h3>Lembrete diário</h3><div class='card'>";
+  if (!reminderSupported()) {
+    return h + "<p class='small muted' style='margin:0'>Os lembretes funcionam no app instalado pelo Chrome, a partir do endereço https. Aberto desta forma, eles não estão disponíveis.</p></div>";
+  }
+  h += "<p class='small muted'>Um aviso suave por dia, só se você ainda não tiver feito o devocional. O horário é aproximado, porque o Android decide quando acordar o app.</p>";
+  h += '<label for="rem-hour">Avisar a partir das</label><select id="rem-hour">';
+  for (var i = 5; i <= 21; i++) h += '<option value="' + i + '"' + (r.hour === i ? " selected" : "") + ">" + p2(i) + "h</option>";
+  h += "</select>";
+  if (r.on) {
+    h += '<div class="grid2" style="margin-top:12px"><button class="btn" data-a="rem-test">Testar aviso</button><button class="btn danger" data-a="rem-off">Desativar</button></div>';
+    h += '<p class="small muted" style="margin:10px 0 0">' + (r.bg ? "Ativo: o app vai avisar mesmo fechado." : "Ativo, mas este aparelho pode só avisar com o app aberto.") + "</p>";
+  } else {
+    h += '<button class="btn primary block" style="margin-top:12px" data-a="rem-on">Ativar lembrete diário</button>';
+    if (Notification.permission === "denied") h += '<p class="small" style="color:var(--danger);margin:10px 0 0">As notificações estão bloqueadas para este site. Libere nas configurações do Chrome.</p>';
+  }
+  return h + "</div>";
+}
+
+/* ============ Conta Kairós (sincronização na nuvem) ============ */
+var FB = { projectId: "kairos-bb32c", apiKey: "AIzaSyACjSganPJv-FgBf2brrTJFBn9im8yYsDg", base: "https://firestore.googleapis.com" };
+var CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var acct = null;
+var sync = { busy: false, again: false, at: 0, state: "idle", msg: "" };
+var syncTimer = null;
+var TE = new TextEncoder(), TD = new TextDecoder();
+
+function cloudSupported() {
+  return !!(window.crypto && window.crypto.subtle && window.fetch && /^https?:$/.test(location.protocol));
+}
+function fmtCode(c) { return c.slice(0, 5) + "-" + c.slice(5); }
+function normCode(v) { return String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+function validCode(c) { return /^[A-HJ-NP-Z2-9]{10}$/.test(c); }
+function genCode() {
+  var b = new Uint8Array(10), r = ""; crypto.getRandomValues(b);
+  for (var i = 0; i < 10; i++) r += CODE_CHARS.charAt(b[i] % 32);
+  return r;
+}
+function toHex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join(""); }
+function b64e(buf) { var b = new Uint8Array(buf), r = ""; for (var i = 0; i < b.length; i++) r += String.fromCharCode(b[i]); return btoa(r); }
+function b64d(str) { var r = atob(str), b = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return b; }
+function coded(c) { var e = new Error(c); e.code = c; return e; }
+
+function deriveAcct(code) {
+  return crypto.subtle.importKey("raw", TE.encode(code), "PBKDF2", false, ["deriveBits", "deriveKey"]).then(function (base) {
+    return Promise.all([
+      crypto.subtle.deriveBits({ name: "PBKDF2", salt: TE.encode("kairos-id-v1"), iterations: 100000, hash: "SHA-256" }, base, 256),
+      crypto.subtle.deriveKey({ name: "PBKDF2", salt: TE.encode("kairos-key-v1"), iterations: 100000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])
+    ]);
+  }).then(function (r) { return { code: code, id: toHex(r[0]), key: r[1] }; });
+}
+function encryptBlob(obj) {
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, acct.key, TE.encode(JSON.stringify(obj))).then(function (ct) {
+    var out = new Uint8Array(12 + ct.byteLength); out.set(iv, 0); out.set(new Uint8Array(ct), 12);
+    return b64e(out);
+  });
+}
+function decryptBlob(str, key) {
+  var bytes;
+  try { bytes = b64d(str); } catch (e) { return Promise.reject(coded("badkey")); }
+  if (bytes.length < 29) return Promise.reject(coded("badkey"));
+  return crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, key, bytes.slice(12)).then(function (pt) {
+    return JSON.parse(TD.decode(pt));
+  }, function () { throw coded("badkey"); });
+}
+
+/* ----- API REST do Firestore ----- */
+function docUrl(id) { return FB.base + "/v1/projects/" + FB.projectId + "/databases/(default)/documents/accounts/" + id; }
+function httpError(r, body) {
+  var e = new Error("HTTP " + r.status); e.status = r.status;
+  e.fb = (body && body.error && body.error.status) || ""; e.detail = (body && body.error && body.error.message) || "";
+  return e;
+}
+function readBody(r) { return r.json().catch(function () { return null; }); }
+function remoteGet(id) {
+  return fetch(docUrl(id) + "?key=" + encodeURIComponent(FB.apiKey)).then(function (r) {
+    if (r.status === 404) return null;
+    return readBody(r).then(function (b) { if (!r.ok) throw httpError(r, b); return b; });
+  });
+}
+function remotePut(id, cipher, pre) {
+  var url = docUrl(id) + "?key=" + encodeURIComponent(FB.apiKey) + "&updateMask.fieldPaths=c&updateMask.fieldPaths=v" + pre;
+  return fetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: { c: { stringValue: cipher }, v: { integerValue: "1" } } }) }).then(function (r) {
+    if (r.ok) return true;
+    return readBody(r).then(function (b) {
+      var st = (b && b.error && b.error.status) || "";
+      if (r.status === 409 || st === "FAILED_PRECONDITION" || st === "ABORTED" || st === "ALREADY_EXISTS" || (r.status === 404 && pre.indexOf("updateTime") >= 0)) return false;
+      throw httpError(r, b);
+    });
+  });
+}
+function remoteDelete(id) {
+  return fetch(docUrl(id) + "?key=" + encodeURIComponent(FB.apiKey), { method: "DELETE" }).then(function (r) {
+    if (r.ok || r.status === 404) return true;
+    return readBody(r).then(function (b) { throw httpError(r, b); });
+  });
+}
+
+/* ----- junção dos dados (resolve conflitos entre aparelhos) ----- */
+function mapOf(arr, tomb) {
+  var m = {};
+  arr.forEach(function (x) { m[x.id] = x; });
+  Object.keys(tomb || {}).forEach(function (id) {
+    var t = tomb[id];
+    if (!m[id] || t.u >= m[id].u) m[id] = { id: id, d: 1, u: t.u };
+  });
+  return m;
+}
+function readMap() {
+  var m = {};
+  BOOKS.forEach(function (bk, i) { readOf(i).forEach(function (c) { m[i + ":" + c] = [1, db.readU[i + ":" + c] || 1]; }); });
+  Object.keys(db.readU).forEach(function (k) { if (!m[k]) m[k] = [0, db.readU[k]]; });
+  return m;
+}
+function buildBlob() {
+  var t = db.timer ? { started: db.timer.started, acc: db.timer.acc, since: db.timer.since } : null;
+  return { v: 1, sessions: mapOf(db.sessions, db.tomb.sessions), prayers: mapOf(db.prayers, db.tomb.prayers),
+    verses: mapOf(db.verses, db.tomb.verses), read: readMap(), timer: { t: t, u: db.timerU || 0 } };
+}
+function stable(o) {
+  return JSON.stringify(o, function (k, v) {
+    if (v && typeof v === "object" && !Array.isArray(v)) { var s = {}; Object.keys(v).sort().forEach(function (kk) { s[kk] = v[kk]; }); return s; }
+    return v;
+  });
+}
+var VALID = {
+  sessions: function (x) { return isFinite(x.start) && isFinite(x.secs) && x.secs >= 0; },
+  prayers: function (x) { return typeof x.text === "string"; },
+  verses: function (x) { return typeof x.ref === "string"; }
+};
+function mergeColl(name, remoteMap) {
+  var arr = db[name], tomb = db.tomb[name], byId = {};
+  arr.forEach(function (x) { byId[x.id] = x; });
+  Object.keys(remoteMap || {}).forEach(function (id) {
+    var r = remoteMap[id];
+    if (!r || typeof r !== "object" || !isFinite(r.u)) return;
+    var lu = byId[id] ? byId[id].u : (tomb[id] ? tomb[id].u : -1);
+    if (r.u <= lu) return;
+    if (r.d) { delete byId[id]; tomb[id] = { u: +r.u }; }
+    else if (VALID[name](r)) { r.id = id; byId[id] = r; delete tomb[id]; }
+  });
+  var out = [], seen = {};
+  arr.forEach(function (x) { if (byId[x.id]) { out.push(byId[x.id]); seen[x.id] = 1; } });
+  Object.keys(byId).forEach(function (id) { if (!seen[id]) out.push(byId[id]); });
+  db[name] = out;
+}
+function mergeRemote(remote) {
+  if (!remote || typeof remote !== "object") return false;
+  var before = stable(buildBlob());
+  mergeColl("sessions", remote.sessions); mergeColl("prayers", remote.prayers); mergeColl("verses", remote.verses);
+  Object.keys(remote.read || {}).forEach(function (k) {
+    var e = remote.read[k], m = /^(\d+):(\d+)$/.exec(k);
+    if (!m || !Array.isArray(e)) return;
+    var b = +m[1], c = +m[2];
+    if (!BOOKS[b] || c < 1 || c > BOOKS[b][1]) return;
+    var u = +e[1] || 0, lu = db.readU[k] || (readOf(b).indexOf(c) >= 0 ? 1 : 0);
+    if (u > lu) setChapter(b, c, !!e[0], u);
+  });
+  var rt = remote.timer;
+  if (rt && isFinite(rt.u) && rt.u > (db.timerU || 0)) {
+    var t = rt.t; db.timerU = +rt.u;
+    db.timer = (t && isFinite(t.started) && isFinite(t.acc)) ? { started: +t.started, acc: +t.acc, since: (isFinite(t.since) && t.since) ? +t.since : null } : null;
+  }
+  return before !== stable(buildBlob());
+}
+
+/* ----- sincronização ----- */
+function syncText() {
+  if (sync.state === "busy") return "Sincronizando…";
+  if (sync.state === "ok") return "Sincronizado";
+  if (sync.state === "offline") return "Sem internet. Sincroniza quando voltar.";
+  if (sync.state === "err") return sync.msg;
+  return "";
+}
+function updateSyncUI() {
+  var els = document.querySelectorAll(".sync-st");
+  for (var i = 0; i < els.length; i++) {
+    els[i].textContent = (els[i].dataset.prefix || "") + syncText();
+    els[i].classList.toggle("err", sync.state === "err");
+  }
+}
+function setSync(state, msg) { sync.state = state; sync.msg = msg || ""; if (state === "ok") sync.at = Date.now(); updateSyncUI(); }
+function errMsg(e) {
+  if (e && e.code === "badkey") return "Não foi possível abrir os dados da nuvem com este código.";
+  if (e && e.status === 403) return "O Firebase recusou o acesso. Confira as regras do Firestore.";
+  if (e && e.status === 400 && /api key/i.test(e.detail || "")) return "Chave do Firebase inválida.";
+  if (e && e.status) return "Erro de sincronização (" + e.status + (e.fb ? " " + e.fb : "") + ").";
+  if (e && e.name === "TypeError") return "Sem conexão com o servidor.";
+  return "Erro de sincronização.";
+}
+function scheduleSync() {
+  if (!db.account || !cloudSupported()) return;
+  clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1200);
+}
+function ensureAcct() {
+  if (acct && db.account && acct.code === db.account.code) return Promise.resolve();
+  return deriveAcct(db.account.code).then(function (a) { acct = a; });
+}
+function safeRender() {
+  var a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && $("#page").contains(a)) { setTimeout(safeRender, 2000); return; }
+  render();
+}
+function applyRemoteChange() { persist(); writeState(); safeRender(); }
+function accountGone() {
+  db.account = null; acct = null; persist(); safeRender();
+  toast("Esta conta foi excluída da nuvem. Seus dados continuam neste aparelho.");
+}
+function syncLoop(n) {
+  if (n >= 4) return Promise.reject(new Error("conflito"));
+  return remoteGet(acct.id).then(function (doc) {
+    if (!doc && db.account && db.account.synced) { accountGone(); return; }
+    var cipher = doc && doc.fields && doc.fields.c && doc.fields.c.stringValue;
+    return (cipher ? decryptBlob(cipher, acct.key) : Promise.resolve(null)).then(function (remote) {
+      var changed = mergeRemote(remote), blob = buildBlob();
+      var need = !remote || stable(blob) !== stable(remote);
+      var pre = doc ? "&currentDocument.updateTime=" + encodeURIComponent(doc.updateTime) : "&currentDocument.exists=false";
+      var wr = need ? encryptBlob(blob).then(function (c) { return remotePut(acct.id, c, pre); }) : Promise.resolve(true);
+      return wr.then(function (ok) {
+        if (changed) applyRemoteChange();
+        if (!ok) return syncLoop(n + 1);
+        if (db.account && !db.account.synced) { db.account.synced = true; persist(); }
+      });
+    });
+  });
+}
+function syncNow() {
+  if (!db.account || !cloudSupported()) return Promise.resolve();
+  if (sync.busy) { sync.again = true; return Promise.resolve(); }
+  if (navigator.onLine === false) { setSync("offline"); return Promise.resolve(); }
+  sync.busy = true; setSync("busy");
+  return ensureAcct().then(function () { return syncLoop(0); }).then(function () { setSync(db.account ? "ok" : "idle"); }, function (e) { setSync("err", errMsg(e)); }).then(function () {
+    sync.busy = false;
+    if (sync.again) { sync.again = false; setTimeout(syncNow, 200); }
+  });
+}
+
+/* ----- contas: criar, entrar, sair, excluir ----- */
+function startAccount() {
+  if (db.account || !cloudSupported()) return;
+  var code = genCode();
+  deriveAcct(code).then(function (a) {
+    acct = a; db.account = { code: code, noted: false, synced: false }; save();
+    showCode(true);
+  }).catch(function () {});
+}
+function showCode(first) {
+  if (!db.account) return;
+  $("#toast").classList.remove("show");
+  openModal(
+    "<h2>" + (first ? "Sua conta Kairós foi criada" : "Seu código") + "</h2>" +
+    '<p class="muted">Este código guarda e recupera seus devocionais em qualquer aparelho.</p>' +
+    '<div class="codebox" id="codebox">' + fmtCode(db.account.code) + "</div>" +
+    '<div class="warn">Anote em um lugar seguro. Seus dados são criptografados com este código: se você o perder, ninguém consegue recuperar sua conta.</div>' +
+    '<div class="grid2"><button class="btn" data-a="code-copy">Copiar</button><button class="btn primary" data-a="code-ok">' + (db.account.noted ? "Fechar" : "Anotei") + "</button></div>",
+    { type: "code" });
+}
+function copyCode() {
+  var txt = db.account ? fmtCode(db.account.code) : "";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { toast("Código copiado."); }, function () { toast("Segure o código para selecionar e copiar."); });
+  } else toast("Segure o código para selecionar e copiar.");
+}
+function openLogin() {
+  openModal(
+    "<h2>Entrar com código</h2>" +
+    '<p class="muted small">Digite o código da sua conta Kairós. Os dados da conta serão somados aos deste aparelho.</p>' +
+    '<label for="lg-code">Seu código</label>' +
+    '<input id="lg-code" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="14" placeholder="XXXXX-XXXXX" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700">' +
+    '<p class="small muted" id="lg-msg" style="min-height:1.4em;margin:8px 0 0"></p>' +
+    '<button class="btn primary block" id="lg-btn" style="margin-top:8px" data-a="lg-go">Entrar</button>' +
+    '<div class="center" style="margin-top:6px"><button class="link" data-a="close">Cancelar</button></div>', { type: "login" });
+}
+function doLogin() {
+  var code = normCode($("#lg-code").value), msg = $("#lg-msg"), btn = $("#lg-btn");
+  msg.style.color = "var(--danger)";
+  if (!cloudSupported()) { msg.textContent = "A sincronização só funciona no app aberto pelo endereço https."; return; }
+  if (!validCode(code)) { msg.textContent = "Código inválido. Ele tem 10 letras e números."; return; }
+  msg.style.color = "var(--muted)"; msg.textContent = "Verificando…"; btn.disabled = true;
+  deriveAcct(code).then(function (a) {
+    return remoteGet(a.id).then(function (doc) {
+      var c = doc && doc.fields && doc.fields.c && doc.fields.c.stringValue;
+      if (!c) throw coded("notfound");
+      return decryptBlob(c, a.key).then(function (remote) { return { a: a, remote: remote }; });
+    });
+  }).then(function (x) {
+    acct = x.a; db.account = { code: code, noted: true, synced: true };
+    mergeRemote(x.remote); save();
+    closeModal(); toast("Conta conectada. Seus dados foram carregados.");
+  }, function (e) {
+    btn.disabled = false; msg.style.color = "var(--danger)";
+    msg.textContent = (e && e.code === "notfound") ? "Código não encontrado. Confira e tente de novo." : errMsg(e);
+  });
+}
+function leaveAccount() {
+  if (!db.account) return;
+  if (!confirm("Sair desta conta? Os dados serão removidos deste aparelho, mas continuam salvos na nuvem. Para voltar, use seu código.")) return;
+  var th = db.theme, rem = db.reminder;
+  db = normalize(null); db.theme = th; db.reminder = rem; acct = null;
+  save(true); render(); toast("Você saiu da conta.");
+}
+function deleteAccount() {
+  if (!db.account) return;
+  if (!confirm("Excluir sua conta da nuvem? Os dados salvos lá serão apagados para sempre. Os dados deste aparelho continuam aqui.")) return;
+  if (!confirm("Tem certeza? Outros aparelhos com este código deixarão de sincronizar.")) return;
+  ensureAcct().then(function () { return remoteDelete(acct.id); }).then(function () {
+    db.account = null; acct = null; save(true); render(); toast("Conta excluída da nuvem.");
+  }, function (e) { toast(errMsg(e)); });
+}
+function resetAll() {
+  var th = db.theme, rem = db.reminder, now = Date.now();
+  if (db.account) {
+    ["sessions", "prayers", "verses"].forEach(function (n) { db[n].forEach(function (x) { db.tomb[n][x.id] = { u: now }; }); db[n] = []; });
+    BOOKS.forEach(function (b, i) { readOf(i).forEach(function (c) { setChapter(i, c, false, now); }); });
+    db.timer = null; db.timerU = now;
+  } else { db = normalize(null); db.theme = th; db.reminder = rem; }
+  save(); render(); toast("Dados apagados.");
+}
+function accountNotice() {
+  if (!cloudSupported()) return "";
+  if (!db.account) return '<div class="center"><button class="link" data-a="lg-open">Já tem uma conta? Coloque seu código</button></div>';
+  var h = '<p class="small" style="margin:0 0 4px"><span class="sync-st" data-prefix="Conta Kairós · ">' + esc("Conta Kairós · " + syncText()) + "</span></p>";
+  if (!db.account.noted) h += '<div class="warn soft"><span>Você ainda não confirmou que anotou seu código.</span><button class="btn small" data-a="code-show">Ver código</button></div>';
+  return h;
+}
+function accountCard() {
+  var h = "<h3>Conta Kairós</h3><div class='card'>";
+  if (!cloudSupported()) return h + "<p class='small muted' style='margin:0'>A conta e a sincronização funcionam no app aberto pelo endereço https.</p></div>";
+  if (!db.account) {
+    return h + "<p class='small muted'>Sem conta, seus dados ficam só neste aparelho. A conta é criada sozinha depois do seu primeiro devocional.</p>" +
+      '<button class="btn block" data-a="lg-open">Já tenho um código</button></div>';
+  }
+  h += "<p class='small muted'>Seus dados sincronizam entre os aparelhos que usam este código.</p>";
+  h += '<p class="small" style="margin:0 0 10px"><span class="sync-st" data-prefix="">' + esc(syncText()) + "</span></p>";
+  h += '<div class="grid2"><button class="btn" data-a="code-show">Ver meu código</button><button class="btn" data-a="sync-now">Sincronizar agora</button></div>';
+  h += '<div class="center" style="margin-top:8px"><button class="link" data-a="acc-out">Sair desta conta</button> <button class="link" style="color:var(--danger)" data-a="acc-del">Excluir da nuvem</button></div></div>';
+  return h;
 }
 
 /* ============ Render ============ */
@@ -676,7 +1123,8 @@ function render() {
 
 /* ============ Ações ============ */
 function exportData() {
-  var blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  var copy = JSON.parse(JSON.stringify(db)); delete copy.account;
+  var blob = new Blob([JSON.stringify(copy, null, 2)], { type: "application/json" });
   var a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "devocional-backup-" + dk(Date.now()) + ".json";
@@ -691,7 +1139,10 @@ function importData(file) {
     try { d = JSON.parse(String(r.result)); } catch (e) { toast("Arquivo inválido."); return; }
     if (!d || typeof d !== "object" || !("sessions" in d || "read" in d || "prayers" in d)) { toast("Este não parece um backup do Devocional."); return; }
     if (!confirm("Importar este backup vai substituir os dados atuais. Continuar?")) return;
-    db = normalize(d); save(); render(); toast("Backup importado.");
+    var acc = db.account, now = Date.now(); db = normalize(d); db.account = acc;
+    ["sessions", "prayers", "verses"].forEach(function (n) { db[n].forEach(function (x) { x.u = now; }); db.tomb[n] = {}; });
+    BOOKS.forEach(function (bk, i) { readOf(i).forEach(function (c) { db.readU[i + ":" + c] = now; }); });
+    save(); render(); toast("Backup importado.");
   };
   r.onerror = function () { toast("Não foi possível ler o arquivo."); };
   r.readAsText(file);
@@ -709,12 +1160,12 @@ document.addEventListener("click", function (e) {
     case "t-finish": timerPause(); openFinish(); break;
     case "s-save": saveFinish(); break;
     case "s-back": closeModal(); break;
-    case "s-discard": if (confirm("Descartar este tempo sem salvar?")) { db.timer = null; save(); closeModal(); } break;
+    case "s-discard": if (confirm("Descartar este tempo sem salvar?")) { db.timer = null; db.timerU = Date.now(); save(); closeModal(); } break;
     case "m-add": openManual(el.dataset.k); break;
     case "m-save": saveManual(); break;
     case "close": closeModal(); break;
     case "s-del":
-      if (confirm("Excluir este registro?")) { db.sessions = db.sessions.filter(function (s) { return s.id !== id; }); save(); render(); }
+      if (confirm("Excluir este registro?")) { removeItem("sessions", id); save(); render(); }
       break;
     case "cal-prev": cal.m--; if (cal.m < 0) { cal.m = 11; cal.y--; } render(); break;
     case "cal-next": cal.m++; if (cal.m > 11) { cal.m = 0; cal.y++; } render(); break;
@@ -724,53 +1175,72 @@ document.addEventListener("click", function (e) {
     case "bk-open": i = +el.dataset.b; openModal(bookSheet(i), { type: "book", b: i }); break;
     case "chap":
       i = +el.dataset.b;
-      var c = +el.dataset.c, cur = readOf(i), pos = cur.indexOf(c);
-      if (pos >= 0) cur.splice(pos, 1); else cur.push(c);
-      db.read[i] = cur.sort(function (x, y) { return x - y; }); save(); updateBookSheet(i);
+      var c = +el.dataset.c;
+      setChapter(i, c, readOf(i).indexOf(c) < 0, Date.now()); save(); updateBookSheet(i);
       break;
     case "bk-all": i = +el.dataset.b; markRange(i, 1, BOOKS[i][1]); save(); updateBookSheet(i); break;
-    case "bk-clear": i = +el.dataset.b; db.read[i] = []; save(); updateBookSheet(i); break;
+    case "bk-clear": i = +el.dataset.b; var nowU = Date.now(); readOf(i).forEach(function (cc) { setChapter(i, cc, false, nowU); }); save(); updateBookSheet(i); break;
     case "pr-f": prFilter = el.dataset.f; render(); break;
     case "pr-add":
       var tx = $("#pr-text").value.trim(); if (!tx) { toast("Escreva o pedido primeiro."); break; }
-      db.prayers.push({ id: uid(), text: tx, cat: $("#pr-cat").value, created: Date.now(), answered: null });
+      db.prayers.push({ id: uid(), text: tx, cat: $("#pr-cat").value, created: Date.now(), answered: null, u: Date.now() });
       save(); prFilter = "open"; render(); toast("Pedido adicionado.");
       break;
     case "pr-toggle":
-      db.prayers.forEach(function (p) { if (p.id === id) p.answered = p.answered ? null : Date.now(); });
+      db.prayers.forEach(function (p) { if (p.id === id) { p.answered = p.answered ? null : Date.now(); p.u = Date.now(); } });
       save(); render();
       break;
     case "pr-del":
-      if (confirm("Excluir este pedido?")) { db.prayers = db.prayers.filter(function (p) { return p.id !== id; }); save(); render(); }
+      if (confirm("Excluir este pedido?")) { removeItem("prayers", id); save(); render(); }
       break;
     case "vs-add":
       var ref = $("#vs-ref").value.trim(); if (!ref) { toast("Informe a referência."); break; }
-      db.verses.push({ id: uid(), ref: ref, text: $("#vs-text").value.trim(), done: false }); save(); render();
+      db.verses.push({ id: uid(), ref: ref, text: $("#vs-text").value.trim(), done: false, u: Date.now() }); save(); render();
       break;
-    case "vs-toggle": db.verses.forEach(function (v) { if (v.id === id) v.done = !v.done; }); save(); render(); break;
-    case "vs-del": if (confirm("Excluir este versículo?")) { db.verses = db.verses.filter(function (v) { return v.id !== id; }); save(); render(); } break;
+    case "vs-toggle": db.verses.forEach(function (v) { if (v.id === id) { v.done = !v.done; v.u = Date.now(); } }); save(); render(); break;
+    case "vs-del": if (confirm("Excluir este versículo?")) { removeItem("verses", id); save(); render(); } break;
+    case "rem-on": enableReminder(); break;
+    case "rem-off": disableReminder(); break;
+    case "rem-test": testReminder(); break;
+    case "lg-open": openLogin(); break;
+    case "lg-go": doLogin(); break;
+    case "code-show": showCode(false); break;
+    case "code-copy": copyCode(); break;
+    case "code-ok": if (db.account) { db.account.noted = true; save(true); } closeModal(); break;
+    case "sync-now": syncNow().then(function () { toast(syncText() || "Pronto."); render(); }); break;
+    case "acc-out": leaveAccount(); break;
+    case "acc-del": deleteAccount(); break;
     case "theme": db.theme = el.dataset.v; save(); render(); break;
     case "exp": exportData(); break;
     case "imp": $("#imp-file").click(); break;
     case "reset":
       if (confirm("Apagar TODOS os dados do aplicativo? Isso não pode ser desfeito.") && confirm("Tem certeza? Faça um backup antes se quiser guardar algo.")) {
-        db = normalize(null); save(); render(); toast("Dados apagados.");
+        resetAll();
       }
       break;
   }
 });
 document.addEventListener("change", function (e) {
+  if (e.target.id === "rem-hour") { db.reminder.hour = +e.target.value; save(); toast("Horário atualizado."); return; }
   if (e.target.id === "imp-file" && e.target.files && e.target.files[0]) { importData(e.target.files[0]); e.target.value = ""; }
 });
-document.addEventListener("visibilitychange", function () { if (!document.hidden) { var c = $("#clock"); if (c) c.textContent = fmtClock(elapsedMs()); } });
+document.addEventListener("visibilitychange", function () { if (!document.hidden) { if (db.account) syncNow(); var c = $("#clock"); if (c) c.textContent = fmtClock(elapsedMs()); } });
 
 /* ============ Início ============ */
 render();
-if (db.timer && db.timer.since) { /* cronômetro retomado automaticamente após reabrir */ }
+writeState();
+if (db.account && cloudSupported()) syncNow();
+setInterval(function () { if (!document.hidden && db.account) syncNow(); }, 8000);
+window.addEventListener("online", function () { if (db.account) syncNow(); });
+if (db.reminder.on && reminderSupported() && Notification.permission === "granted") {
+  navigator.serviceWorker.ready.then(function (reg) { return registerPeriodic(reg); }).then(function (ok) {
+    if (db.reminder.bg !== !!ok) { db.reminder.bg = !!ok; save(); }
+  }).catch(function () {});
+}
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 }
-window.__devocional = { BOOKS: BOOKS, TOTAL_CHAPTERS: TOTAL_CHAPTERS };
+window.__devocional = { BOOKS: BOOKS, TOTAL_CHAPTERS: TOTAL_CHAPTERS, syncNow: syncNow };
 
 })();
 </script>

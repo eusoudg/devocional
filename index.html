@@ -42,7 +42,7 @@ body{
   background:var(--bg);color:var(--text);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   font-size:16px;line-height:1.45;
-  padding-bottom:calc(88px + env(safe-area-inset-bottom));
+  padding-left:68px;padding-bottom:calc(28px + env(safe-area-inset-bottom));
   background-image:radial-gradient(900px 340px at 50% -120px,var(--accent-soft),transparent 70%);
   background-repeat:no-repeat;
 }
@@ -98,7 +98,7 @@ label{display:block;font-size:.82rem;color:var(--muted);margin:13px 0 5px;font-w
 .hero .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff;backdrop-filter:blur(4px)}
 .hero .btn.primary{background:#fff;color:#1e40af;border-color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .hero .link{color:rgba(255,255,255,.92)}
-.clock{font-size:3.7rem;font-weight:800;text-align:center;letter-spacing:.01em;font-variant-numeric:tabular-nums;margin:6px 0 2px;text-shadow:0 2px 12px rgba(0,0,0,.18)}
+.clock{font-size:clamp(2.4rem,12vw,3.7rem);font-weight:800;text-align:center;letter-spacing:.01em;font-variant-numeric:tabular-nums;margin:6px 0 2px;text-shadow:0 2px 12px rgba(0,0,0,.18)}
 .state{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:.9rem;margin-bottom:16px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
 .dot.run{background:var(--done);animation:pulse 1.6s infinite}
@@ -164,23 +164,31 @@ label{display:block;font-size:.82rem;color:var(--muted);margin:13px 0 5px;font-w
 .stat span{font-size:.78rem;color:var(--muted)}
 .empty-msg{color:var(--muted);text-align:center;padding:16px 0}
 
-/* Navegação */
+/* Navegação (lateral esquerda) */
 nav{
-  position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;
-  padding:0 10px calc(8px + env(safe-area-inset-bottom));pointer-events:none;
+  position:fixed;left:0;top:0;bottom:0;width:68px;z-index:20;background:var(--card);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;overflow-y:auto;box-shadow:4px 0 24px rgba(15,27,51,.06);
+  padding:calc(12px + env(safe-area-inset-top)) 4px calc(12px + env(safe-area-inset-bottom));
 }
-nav .in{
-  display:flex;width:100%;max-width:540px;pointer-events:auto;
-  background:var(--card);border:1px solid var(--line);border-radius:24px;padding:6px;
-  box-shadow:0 10px 30px rgba(15,27,51,.16);
-}
+nav .in{display:flex;flex-direction:column;gap:4px;flex:1}
+nav .brand{display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:10px;color:var(--accent);font-weight:800;font-size:.6rem;letter-spacing:.02em}
+nav .brand svg{width:28px;height:28px;fill:var(--accent)}
 nav button{
-  flex:1;border:none;background:none;padding:8px 2px 7px;display:flex;flex-direction:column;
-  align-items:center;gap:3px;font-size:.68rem;color:var(--muted);min-height:56px;border-radius:18px;font-weight:600;
+  width:100%;border:none;background:none;padding:9px 2px 8px;display:flex;flex-direction:column;
+  align-items:center;gap:3px;font-size:.6rem;color:var(--muted);min-height:58px;border-radius:16px;font-weight:600;
   transition:background .15s,color .15s;
 }
-nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--accent);background:var(--accent-soft);font-weight:800}
+nav #n-mais{margin-top:auto}
+@media (min-width:900px){
+  body{padding-left:224px !important}
+  nav{width:224px;padding-left:14px;padding-right:14px}
+  nav .brand{flex-direction:row;font-size:1.2rem;gap:10px;margin-bottom:20px;padding-left:8px}
+  nav .brand svg{width:30px;height:30px}
+  nav button{flex-direction:row;justify-content:flex-start;gap:14px;font-size:.95rem;padding:0 14px;min-height:48px}
+  #toast{left:calc(50% + 112px) !important}
+}
 
 /* Janela e aviso */
 #modal{
@@ -196,7 +204,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft);font-weight:800}
 @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 @media (min-width:600px){ #modal{align-items:center} .sheet{border-radius:26px} }
 #toast{
-  position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  position:fixed;left:calc(50% + 34px);bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);
   background:var(--text);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:.9rem;font-weight:600;
   z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;
 }
@@ -208,6 +216,15 @@ nav button.on{color:var(--accent);background:var(--accent-soft);font-weight:800}
 .warn.soft{display:flex;align-items:center;justify-content:space-between;gap:10px}
 :root[data-theme="dark"] .warn{background:#3a3115;color:#f2dc9b;border-color:#5a4c1c}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .warn{background:#3a3115;color:#f2dc9b;border-color:#5a4c1c}}
+.clock-sm{font-size:clamp(2.1rem,10vw,3rem)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;font-weight:650;font-size:.85rem;color:var(--text)}
+.chip:active{background:var(--accent-soft);border-color:var(--accent)}
+.hero .progress{background:rgba(255,255,255,.25);margin:12px 0 4px}
+.hero .progress>div{background:#fff}
+.hero .small{color:rgba(255,255,255,.88)}
+.reason{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:.92rem;text-align:left}
+.banner{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px}
 </style>
 </head>
 <body>
@@ -216,10 +233,12 @@ nav button.on{color:var(--accent);background:var(--accent-soft);font-weight:800}
 
 <nav>
   <div class="in">
+    <div class="brand"><svg viewBox="0 0 24 24"><rect x="10" y="3" width="4" height="18" rx="1.2"/><rect x="5" y="8" width="14" height="4" rx="1.2"/></svg><span>Kairós</span></div>
     <button data-a="tab" data-t="hoje" id="n-hoje"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>Hoje</button>
     <button data-a="tab" data-t="cal" id="n-cal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><line x1="3.5" y1="10" x2="20.5" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>Calendário</button>
     <button data-a="tab" data-t="biblia" id="n-biblia"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Bíblia</button>
     <button data-a="tab" data-t="oracao" id="n-oracao"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>Oração</button>
+    <button data-a="tab" data-t="jejum" id="n-jejum"><svg viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2v4.5L12 12 7 17.5V22M17 2v4.5L12 12l5 5.5V22"/></svg>Jejum</button>
     <button data-a="tab" data-t="mais" id="n-mais"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>Mais</button>
   </div>
 </nav>
@@ -251,6 +270,7 @@ var BOOKS = [
 var TOTAL_CHAPTERS = 0;
 BOOKS.forEach(function (b) { TOTAL_CHAPTERS += b[1]; });
 
+var COLLS = ["sessions", "prayers", "verses", "plogs", "fasts"];
 var MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 var DOW = ["D","S","T","Q","Q","S","S"];
 var CATS = ["Família","Igreja","Amigos","Trabalho/Estudos","Pessoal","Outros"];
@@ -310,12 +330,23 @@ function normalize(d) {
   r.prayers.forEach(function (x) { if (typeof x.id !== "string" || !x.id) x.id = uid(); if (!isFinite(x.u)) x.u = isFinite(x.created) ? x.created : 1; });
   r.verses.forEach(function (x) { if (typeof x.id !== "string" || !x.id) x.id = uid(); if (!isFinite(x.u)) x.u = 1; });
   var t = (d.tomb && typeof d.tomb === "object") ? d.tomb : {};
-  r.tomb = { sessions: cleanTomb(t.sessions), prayers: cleanTomb(t.prayers), verses: cleanTomb(t.verses) };
+  r.tomb = { sessions: cleanTomb(t.sessions), prayers: cleanTomb(t.prayers), verses: cleanTomb(t.verses), plogs: cleanTomb(t.plogs), fasts: cleanTomb(t.fasts) };
   r.readU = {};
   if (d.readU && typeof d.readU === "object" && !Array.isArray(d.readU)) Object.keys(d.readU).forEach(function (k) { if (isFinite(d.readU[k])) r.readU[k] = +d.readU[k]; });
   r.timerU = isFinite(d.timerU) ? +d.timerU : (r.timer ? r.timer.started : 0);
   r.account = validAccount(d.account);
+  r.plogs = (Array.isArray(d.plogs) ? d.plogs : []).filter(function (x) { return x && isFinite(x.start) && isFinite(x.secs) && x.secs >= 0; });
+  r.fasts = (Array.isArray(d.fasts) ? d.fasts : []).filter(function (x) { return x && isFinite(x.start) && isFinite(x.secs) && isFinite(x.planned); });
+  r.plogs.concat(r.fasts).forEach(function (x) { if (typeof x.id !== "string" || !x.id) x.id = uid(); if (!isFinite(x.u)) x.u = x.start; });
+  r.ptimer = cleanTimer(d.ptimer); r.ptimerU = isFinite(d.ptimerU) ? +d.ptimerU : (r.ptimer ? r.ptimer.started : 0);
+  r.ftimer = cleanFTimer(d.ftimer); r.ftimerU = isFinite(d.ftimerU) ? +d.ftimerU : (r.ftimer ? r.ftimer.start : 0);
   return r;
+}
+function cleanTimer(t) {
+  return (t && isFinite(t.started) && isFinite(t.acc)) ? { started: +t.started, acc: +t.acc, since: (isFinite(t.since) && t.since) ? +t.since : null } : null;
+}
+function cleanFTimer(t) {
+  return (t && isFinite(t.start) && isFinite(t.planned) && t.planned > 0) ? { start: +t.start, planned: +t.planned, reason: String(t.reason || "").slice(0, 300) } : null;
 }
 var db = loadDB();
 function persist() {
@@ -402,6 +433,10 @@ function removeItem(name, id) {
   db[name] = db[name].filter(function (x) { return x.id !== id; });
   db.tomb[name][id] = { u: tick() };
 }
+function upsertItem(name, rec) {
+  db[name] = db[name].filter(function (x) { return x.id !== rec.id; });
+  db[name].push(rec);
+}
 function upsertSession(rec) {
   db.sessions = db.sessions.filter(function (x) { return x.id !== rec.id; });
   db.sessions.push(rec);
@@ -428,6 +463,7 @@ var cal = { y: now.getFullYear(), m: now.getMonth() };
 var selDay = dk(Date.now());
 var bibFilter = "AT";
 var prFilter = "open";
+var prSub = "orar";
 var modalCtx = null;
 
 /* ============ Cronômetro ============ */
@@ -438,8 +474,36 @@ function elapsedMs() {
 function timerStart() { var n = nowS(); db.timer = { started: n, acc: 0, since: n }; db.timerU = tick(); save(); render(); }
 function timerPause() { var t = db.timer; if (!t || !t.since) return; t.acc += nowS() - t.since; t.since = null; db.timerU = tick(); save(); render(); }
 function timerResume() { var t = db.timer; if (!t || t.since) return; t.since = nowS(); db.timerU = tick(); save(); render(); }
+var fastPrompted = false, fastNotified = false;
+function fRemain() { var t = db.ftimer; return t ? Math.max(0, t.planned * 1000 - (nowS() - t.start)) : 0; }
+function fElapsedSecs() { var t = db.ftimer; return t ? Math.min(t.planned, Math.max(0, Math.round((nowS() - t.start) / 1000))) : 0; }
+function fClock(ms) { return fmtClock(Math.ceil(ms / 1000) * 1000); }
+function pElapsed() { var t = db.ptimer; return t ? t.acc + (t.since ? nowS() - t.since : 0) : 0; }
+function notifyFastEnd() {
+  try {
+    if (reminderSupported() && Notification.permission === "granted") {
+      navigator.serviceWorker.ready.then(function (reg) {
+        return reg.showNotification("Jejum concluído", { body: "O tempo do seu jejum terminou. Toque para registrar.", icon: "icon-192.png", badge: "icon-192.png", tag: "kairos-jejum", data: { url: "./index.html" } });
+      });
+    }
+  } catch (e) {}
+}
 setInterval(function () {
   var c = $("#clock"); if (c) c.textContent = fmtClock(elapsedMs());
+  var pc = $("#pclock"); if (pc) pc.textContent = fmtClock(pElapsed());
+  var t = db.ftimer;
+  if (!t) return;
+  var rem = fRemain();
+  var fc = $("#fclock"); if (fc) fc.textContent = fClock(rem);
+  var fb = $("#fbar"); if (fb) fb.style.width = Math.min(100, (1 - rem / (t.planned * 1000)) * 100) + "%";
+  var tx = $("#fb-text"); if (tx) tx.textContent = rem > 0 ? fClock(rem) + " restantes" : "Concluído. Toque para registrar.";
+  if (rem <= 0 && !$("#modal").classList.contains("open")) {
+    if (document.hidden) { if (!fastNotified) { fastNotified = true; notifyFastEnd(); } }
+    else if (!fastPrompted) {
+      fastPrompted = true; openFFinish(false);
+      try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {}
+    }
+  }
 }, 250);
 
 /* ============ Modal ============ */
@@ -537,6 +601,7 @@ function viewHoje() {
   out += "<h1>" + greet + "</h1>";
   out += '<p class="muted">' + (todaySecs > 0 ? "Hoje você já esteve " + fmtDur(todaySecs) + " com Deus." : "Reserve um tempo para estar com Deus.") + "</p>";
   out += accountNotice();
+  out += activeBanners();
   out += '<div class="card hero" style="margin-top:14px">';
   out += '<div class="clock" id="clock">' + fmtClock(elapsedMs()) + "</div>";
   out += '<div class="state"><span class="dot ' + (st === "run" ? "run" : (st === "pause" ? "pause" : "")) + '"></span>' +
@@ -655,11 +720,11 @@ function updateBookSheet(i) {
   var bar = $("#bk-bar"); if (bar) bar.style.width = Math.round(n / b[1] * 100) + "%";
 }
 
-function viewOracao() {
+function viewPedidos() {
   var list = db.prayers.slice().sort(function (a, b) { return b.created - a.created; });
   var open = list.filter(function (p) { return !p.answered; }), done = list.filter(function (p) { return p.answered; });
   var shown = prFilter === "open" ? open : done;
-  var out = "<h1>Oração</h1>";
+  var out = "";
   out += '<div class="card"><label for="pr-text" style="margin-top:0">Novo pedido ou gratidão</label>' +
     '<textarea id="pr-text" placeholder="Pelo que você quer orar?"></textarea>' +
     '<label for="pr-cat">Categoria</label><select id="pr-cat">' + CATS.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("") + "</select>" +
@@ -692,6 +757,9 @@ function viewMais() {
   var read = 0, booksDone = 0; BOOKS.forEach(function (b, i) { var c = bookProgress(i); read += c; if (c === b[1]) booksDone++; });
   var ans = db.prayers.filter(function (p) { return p.answered; }).length;
 
+  var pMonth = 0, fDone = 0;
+  db.plogs.forEach(function (x) { if (dk(x.start).indexOf(mk) === 0) pMonth += x.secs; });
+  db.fasts.forEach(function (x) { if (x.done) fDone++; });
   var out = "<h1>Mais</h1>";
   out += "<h3>Estatísticas</h3><div class='card'><div class='stat'>" +
     "<div><b>" + mDays + "</b><span>dias com devocional neste mês</span></div>" +
@@ -703,6 +771,8 @@ function viewMais() {
     "<div><b>" + read + "</b><span>capítulos lidos</span></div>" +
     "<div><b>" + booksDone + "/66</b><span>livros concluídos</span></div>" +
     "<div><b>" + db.prayers.length + "</b><span>pedidos de oração</span></div>" +
+    "<div><b>" + fmtDur(pMonth) + "</b><span>tempo de oração no mês</span></div>" +
+    "<div><b>" + fDone + "</b><span>jejuns concluídos</span></div>" +
     "<div><b>" + ans + "</b><span>orações respondidas</span></div></div></div>";
 
   out += "<h3>Versículos para memorizar</h3><div class='card'>";
@@ -798,10 +868,10 @@ function nowS() { return Date.now() + clockOff; }
 function tick() { lastU = Math.max(nowS(), lastU + 1); return lastU; }
 function seeU(u) { if (isFinite(u) && +u > lastU) lastU = +u; }
 function initLastU() {
-  db.sessions.concat(db.prayers, db.verses).forEach(function (x) { seeU(x.u); });
-  ["sessions", "prayers", "verses"].forEach(function (n) { Object.keys(db.tomb[n]).forEach(function (k) { seeU(db.tomb[n][k].u); }); });
+  db.sessions.concat(db.prayers, db.verses, db.plogs, db.fasts).forEach(function (x) { seeU(x.u); });
+  COLLS.forEach(function (n) { Object.keys(db.tomb[n]).forEach(function (k) { seeU(db.tomb[n][k].u); }); });
   Object.keys(db.readU).forEach(function (k) { seeU(db.readU[k]); });
-  seeU(db.timerU);
+  seeU(db.timerU); seeU(db.ptimerU); seeU(db.ftimerU);
 }
 function noteServerDate(r) {
   try {
@@ -914,7 +984,10 @@ function readMap() {
 function buildBlob() {
   var t = db.timer ? { started: db.timer.started, acc: db.timer.acc, since: db.timer.since } : null;
   return { v: 1, sessions: mapOf(db.sessions, db.tomb.sessions), prayers: mapOf(db.prayers, db.tomb.prayers),
-    verses: mapOf(db.verses, db.tomb.verses), read: readMap(), timer: { t: t, u: db.timerU || 0 } };
+    verses: mapOf(db.verses, db.tomb.verses), plogs: mapOf(db.plogs, db.tomb.plogs), fasts: mapOf(db.fasts, db.tomb.fasts),
+    read: readMap(), timer: { t: t, u: db.timerU || 0 },
+    ptimer: { t: db.ptimer ? { started: db.ptimer.started, acc: db.ptimer.acc, since: db.ptimer.since } : null, u: db.ptimerU || 0 },
+    ftimer: { t: db.ftimer ? { start: db.ftimer.start, planned: db.ftimer.planned, reason: db.ftimer.reason } : null, u: db.ftimerU || 0 } };
 }
 function stable(o) {
   return JSON.stringify(o, function (k, v) {
@@ -925,7 +998,9 @@ function stable(o) {
 var VALID = {
   sessions: function (x) { return isFinite(x.start) && isFinite(x.secs) && x.secs >= 0; },
   prayers: function (x) { return typeof x.text === "string"; },
-  verses: function (x) { return typeof x.ref === "string"; }
+  verses: function (x) { return typeof x.ref === "string"; },
+  plogs: function (x) { return isFinite(x.start) && isFinite(x.secs) && x.secs >= 0; },
+  fasts: function (x) { return isFinite(x.start) && isFinite(x.secs) && isFinite(x.planned); }
 };
 function mergeColl(name, remoteMap) {
   var arr = db[name], tomb = db.tomb[name], byId = {};
@@ -945,13 +1020,15 @@ function mergeColl(name, remoteMap) {
 }
 function mergeRemote(remote) {
   if (!remote || typeof remote !== "object") return false;
-  ["sessions", "prayers", "verses"].forEach(function (n) {
+  COLLS.forEach(function (n) {
     var m = remote[n]; if (m && typeof m === "object") Object.keys(m).forEach(function (k) { if (m[k]) seeU(m[k].u); });
   });
   if (remote.read && typeof remote.read === "object") Object.keys(remote.read).forEach(function (k) { if (Array.isArray(remote.read[k])) seeU(remote.read[k][1]); });
   if (remote.timer) seeU(remote.timer.u);
+  if (remote.ptimer) seeU(remote.ptimer.u);
+  if (remote.ftimer) seeU(remote.ftimer.u);
   var before = stable(buildBlob());
-  mergeColl("sessions", remote.sessions); mergeColl("prayers", remote.prayers); mergeColl("verses", remote.verses);
+  COLLS.forEach(function (n) { mergeColl(n, remote[n]); });
   Object.keys(remote.read || {}).forEach(function (k) {
     var e = remote.read[k], m = /^(\d+):(\d+)$/.exec(k);
     if (!m || !Array.isArray(e)) return;
@@ -960,11 +1037,10 @@ function mergeRemote(remote) {
     var u = +e[1] || 0, lu = db.readU[k] || (readOf(b).indexOf(c) >= 0 ? 1 : 0);
     if (u > lu) setChapter(b, c, !!e[0], u);
   });
-  var rt = remote.timer;
-  if (rt && isFinite(rt.u) && rt.u > (db.timerU || 0)) {
-    var t = rt.t; db.timerU = +rt.u;
-    db.timer = (t && isFinite(t.started) && isFinite(t.acc)) ? { started: +t.started, acc: +t.acc, since: (isFinite(t.since) && t.since) ? +t.since : null } : null;
-  }
+  [["timer", "timerU", cleanTimer], ["ptimer", "ptimerU", cleanTimer], ["ftimer", "ftimerU", cleanFTimer]].forEach(function (k) {
+    var rt = remote[k[0]];
+    if (rt && isFinite(rt.u) && rt.u > (db[k[1]] || 0)) { db[k[1]] = +rt.u; db[k[0]] = k[2](rt.t); }
+  });
   return before !== stable(buildBlob());
 }
 
@@ -1114,9 +1190,9 @@ function deleteAccount() {
 function resetAll() {
   var th = db.theme, rem = db.reminder, now = tick();
   if (db.account) {
-    ["sessions", "prayers", "verses"].forEach(function (n) { db[n].forEach(function (x) { db.tomb[n][x.id] = { u: now }; }); db[n] = []; });
+    COLLS.forEach(function (n) { db[n].forEach(function (x) { db.tomb[n][x.id] = { u: now }; }); db[n] = []; });
     BOOKS.forEach(function (b, i) { readOf(i).forEach(function (c) { setChapter(i, c, false, now); }); });
-    db.timer = null; db.timerU = now;
+    db.timer = null; db.timerU = now; db.ptimer = null; db.ptimerU = tick(); db.ftimer = null; db.ftimerU = tick();
   } else { db = normalize(null); db.theme = th; db.reminder = rem; }
   save(); render(); toast("Dados apagados.");
 }
@@ -1141,12 +1217,175 @@ function accountCard() {
   return h;
 }
 
+/* ============ Oração com cronômetro e Jejum ============ */
+function viewOracao() {
+  var seg = '<div class="seg" style="margin-top:6px"><button class="' + (prSub === "orar" ? "on" : "") + '" data-a="pr-sub" data-s="orar">Tempo de oração</button>' +
+    '<button class="' + (prSub === "pedidos" ? "on" : "") + '" data-a="pr-sub" data-s="pedidos">Pedidos</button></div>';
+  return "<h1>Oração</h1>" + seg + (prSub === "pedidos" ? viewPedidos() : viewOrar());
+}
+function viewOrar() {
+  var t = db.ptimer, st = !t ? "idle" : (t.since ? "run" : "pause");
+  var today = dk(Date.now()), mk = today.slice(0, 7), tSecs = 0, mSecs = 0, mCount = 0;
+  db.plogs.forEach(function (x) { var k = dk(x.start); if (k === today) tSecs += x.secs; if (k.indexOf(mk) === 0) { mSecs += x.secs; mCount++; } });
+  var out = '<div class="card hero" style="margin-top:12px"><div class="clock" id="pclock">' + fmtClock(pElapsed()) + "</div>";
+  out += '<div class="state"><span class="dot ' + (st === "run" ? "run" : (st === "pause" ? "pause" : "")) + '"></span>' +
+    (st === "run" ? "Orando" : (st === "pause" ? "Pausado" : "Pronto para orar")) + "</div>";
+  if (st === "idle") out += '<button class="btn primary block" data-a="p-start">Iniciar oração</button>';
+  else out += '<div class="grid2">' + (st === "run" ? '<button class="btn" data-a="p-pause">Pausar</button>' : '<button class="btn" data-a="p-resume">Retomar</button>') +
+    '<button class="btn primary" data-a="p-finish">Finalizar</button></div>';
+  out += '<div class="center" style="margin-top:8px"><button class="link" data-a="pm-add">Registrar oração sem cronômetro</button></div></div>';
+  out += '<div class="card"><div class="stat"><div><b>' + fmtDur(tSecs) + "</b><span>orado hoje</span></div>" +
+    "<div><b>" + mCount + "</b><span>orações neste mês (" + fmtDur(mSecs) + ")</span></div></div></div>";
+  var logs = db.plogs.slice().sort(function (a, b) { return b.start - a.start; }).slice(0, 60);
+  out += "<h3>Registros de oração</h3><div class='card'>";
+  if (!logs.length) out += '<p class="empty-msg">Nenhuma oração registrada ainda.</p>';
+  logs.forEach(function (x) {
+    out += '<div class="item"><div class="grow"><div><b>' + fmtDateBR(dk(x.start)) + " · " + fmtTime(x.start) + '</b> <span class="tag">' + (x.secs > 0 ? fmtDur(x.secs) : "Sem cronômetro") + "</span></div>" +
+      (x.note ? '<p style="margin:6px 0 0">' + esc(x.note) + "</p>" : '<p class="small muted" style="margin:6px 0 0">Sem anotação.</p>') +
+      '</div><button class="btn small danger" data-a="pl-del" data-id="' + esc(x.id) + '">Excluir</button></div>';
+  });
+  return out + "</div>";
+}
+function pPrep() { return db.ptimer; }
+function pStart() { var n = nowS(); db.ptimer = { started: n, acc: 0, since: n }; db.ptimerU = tick(); save(); render(); }
+function pPause() { var t = db.ptimer; if (!t || !t.since) return; t.acc += nowS() - t.since; t.since = null; db.ptimerU = tick(); save(); render(); }
+function pResume() { var t = db.ptimer; if (!t || t.since) return; t.since = nowS(); db.ptimerU = tick(); save(); render(); }
+function openPFinish() {
+  var secs = Math.round(pElapsed() / 1000);
+  openModal("<h2>Registrar oração</h2><p class='muted'>Tempo: <b>" + fmtDur(secs) + "</b> (" + fmtClock(secs * 1000) + ")</p>" +
+    '<label for="p-note">Sobre o que você orou?</label><textarea id="p-note" placeholder="Pessoas, gratidão, pedidos, o que sentiu..."></textarea>' +
+    '<div style="margin-top:16px"><button class="btn block primary" data-a="p-save">Salvar</button></div>' +
+    '<div class="row between" style="margin-top:8px"><button class="link" data-a="close">Voltar ao cronômetro</button><button class="link" style="color:var(--danger)" data-a="p-discard">Descartar</button></div>',
+    { type: "pfinish", secs: secs });
+}
+function savePFinish() {
+  var t = db.ptimer, secs = modalCtx.secs, note = $("#p-note").value.trim();
+  upsertItem("plogs", { id: t ? "p" + t.started : uid(), start: t ? t.started : nowS() - secs * 1000, secs: secs, note: note, u: tick() });
+  db.ptimer = null; db.ptimerU = tick(); save(); closeModal(); toast("Oração registrada.");
+}
+function openPManual() {
+  var d = new Date();
+  openModal("<h2>Registrar oração sem cronômetro</h2>" +
+    '<div class="grid2"><div><label for="pm-date">Dia</label><input id="pm-date" type="date" value="' + dk(Date.now()) + '"></div>' +
+    '<div><label for="pm-time">Horário</label><input id="pm-time" type="time" value="' + p2(d.getHours()) + ":" + p2(d.getMinutes()) + '"></div></div>' +
+    '<label for="pm-mins">Duração em minutos (opcional)</label><input id="pm-mins" type="number" inputmode="numeric" min="1" max="720" placeholder="Deixe em branco se não cronometrou">' +
+    '<label for="pm-note">Sobre o que você orou?</label><textarea id="pm-note" placeholder="Pessoas, gratidão, pedidos..."></textarea>' +
+    '<div style="margin-top:16px"><button class="btn block primary" data-a="pm-save">Salvar</button></div>' +
+    '<div class="center" style="margin-top:8px"><button class="link" data-a="close">Cancelar</button></div>', { type: "pmanual" });
+}
+function readDT(dId, tId) {
+  var dv = $(dId).value, tv = $(tId).value || "08:00";
+  if (!dv) return NaN;
+  var a = dv.split("-"), b = tv.split(":");
+  return new Date(+a[0], +a[1] - 1, +a[2], +b[0] || 0, +b[1] || 0, 0).getTime();
+}
+function savePManual() {
+  var start = readDT("#pm-date", "#pm-time"), note = $("#pm-note").value.trim(), mv = $("#pm-mins").value.trim();
+  var mins = mv === "" ? 0 : parseInt(mv, 10);
+  if (isNaN(start)) { toast("Escolha o dia."); return; }
+  if (isNaN(mins) || mins < 0 || mins > 720) { toast("A duração deve ficar entre 1 e 720 minutos."); return; }
+  if (!note && !mins) { toast("Escreva sobre o que você orou."); return; }
+  upsertItem("plogs", { id: uid(), start: start, secs: mins * 60, note: note, u: tick() });
+  save(); closeModal(); toast("Oração registrada.");
+}
+
+function viewJejum() {
+  var t = db.ftimer, out = "<h1>Jejum</h1>";
+  var done = db.fasts.filter(function (x) { return x.done; }).length, totalSecs = sumSecs(db.fasts);
+  if (!t) {
+    out += '<div class="card" style="margin-top:12px"><h2>Novo jejum</h2>' +
+      '<label for="f-reason" style="margin-top:0">Motivo do jejum</label><textarea id="f-reason" style="min-height:80px" placeholder="Por que você vai jejuar? (opcional)"></textarea>' +
+      '<label>Duração</label><div class="chips">' +
+      [["30 min", 0, 30], ["3 h", 3, 0], ["6 h", 6, 0], ["12 h", 12, 0], ["24 h", 24, 0]].map(function (c) {
+        return '<button class="chip" data-a="f-chip" data-h="' + c[1] + '" data-m="' + c[2] + '">' + c[0] + "</button>";
+      }).join("") + "</div>" +
+      '<div class="grid2"><div><label for="f-h">Horas</label><input id="f-h" type="number" inputmode="numeric" min="0" max="336" value="6"></div>' +
+      '<div><label for="f-m">Minutos</label><input id="f-m" type="number" inputmode="numeric" min="0" max="59" value="0"></div></div>' +
+      '<button class="btn primary block" style="margin-top:14px" data-a="f-start">Iniciar jejum</button>' +
+      '<div class="center" style="margin-top:6px"><button class="link" data-a="fm-add">Registrar um jejum que já fiz</button></div></div>';
+  } else {
+    var rem = fRemain(), expired = rem <= 0;
+    out += '<div class="card hero" style="margin-top:12px">';
+    out += '<div class="state" style="margin:0 0 4px">' + (expired ? "Jejum concluído" : "Tempo restante") + "</div>";
+    out += '<div class="clock clock-sm" id="fclock">' + fClock(rem) + "</div>";
+    if (t.reason) out += '<div class="reason"><b>Motivo:</b> ' + esc(t.reason) + "</div>";
+    out += '<div class="progress"><div id="fbar" style="width:' + Math.min(100, (1 - rem / (t.planned * 1000)) * 100) + '%"></div></div>';
+    out += '<p class="small" style="margin:6px 0 14px">Iniciado às ' + fmtTime(t.start) + " · termina às " + fmtTime(t.start + t.planned * 1000) + " · total " + fmtDur(t.planned) + "</p>";
+    out += expired ? '<button class="btn primary block" data-a="f-open">Registrar jejum concluído</button>'
+      : '<button class="btn block" data-a="f-early">Encerrar agora</button>';
+    out += "</div>";
+  }
+  out += '<div class="card"><div class="stat"><div><b>' + done + "</b><span>jejuns concluídos</span></div><div><b>" + fmtDur(totalSecs) + "</b><span>tempo total jejuado</span></div></div></div>";
+  var list = db.fasts.slice().sort(function (a, b) { return b.start - a.start; }).slice(0, 60);
+  out += "<h3>Histórico de jejuns</h3><div class='card'>";
+  if (!list.length) out += '<p class="empty-msg">Nenhum jejum registrado ainda.</p>';
+  list.forEach(function (x) {
+    out += '<div class="item"><div class="grow"><div><b>' + fmtDateBR(dk(x.start)) + " · " + fmtTime(x.start) + '</b> <span class="tag ' + (x.done ? "ok" : "") + '">' +
+      (x.done ? fmtDur(x.secs) + " concluído" : fmtDur(x.secs) + " de " + fmtDur(x.planned)) + "</span></div>" +
+      (x.reason ? '<p class="small" style="margin:6px 0 0"><b>Motivo:</b> ' + esc(x.reason) + "</p>" : "") +
+      (x.note ? '<p style="margin:6px 0 0">' + esc(x.note) + "</p>" : "") +
+      '</div><button class="btn small danger" data-a="fs-del" data-id="' + esc(x.id) + '">Excluir</button></div>';
+  });
+  return out + "</div>";
+}
+function fStart() {
+  var h = parseInt($("#f-h").value, 10) || 0, m = parseInt($("#f-m").value, 10) || 0, secs = (h * 60 + m) * 60;
+  if (secs < 60) { toast("Informe a duração do jejum."); return; }
+  if (secs > 14 * 86400) { toast("O máximo é 14 dias."); return; }
+  db.ftimer = { start: nowS(), planned: secs, reason: $("#f-reason").value.trim().slice(0, 300) };
+  db.ftimerU = tick(); fastPrompted = false; fastNotified = false; save(); render();
+}
+function openFFinish(early) {
+  var t = db.ftimer; if (!t) return;
+  var secs = early ? fElapsedSecs() : t.planned;
+  openModal("<h2>" + (early ? "Encerrar o jejum agora?" : "Jejum concluído") + "</h2>" +
+    "<p class='muted'>" + (early ? "Você jejuou " : "Você completou ") + "<b>" + fmtDur(secs) + "</b>" + (early ? " de " + fmtDur(t.planned) + "." : ".") + "</p>" +
+    (t.reason ? "<p><b>Motivo:</b> " + esc(t.reason) + "</p>" : "") +
+    '<label for="f-note">Como foi? O que Deus falou? (opcional)</label><textarea id="f-note"></textarea>' +
+    '<div style="margin-top:16px"><button class="btn block primary" data-a="f-save">Salvar no histórico</button></div>' +
+    '<div class="row between" style="margin-top:8px">' + (early ? '<button class="link" data-a="close">Continuar jejum</button>' : '<span></span>') +
+    '<button class="link" style="color:var(--danger)" data-a="f-discard">Descartar</button></div>', { type: "ffinish", secs: secs });
+}
+function saveFFinish() {
+  var t = db.ftimer; if (!t) { closeModal(); return; }
+  var secs = modalCtx.secs, note = $("#f-note").value.trim();
+  upsertItem("fasts", { id: "f" + t.start, start: t.start, planned: t.planned, secs: secs, reason: t.reason || "", note: note, done: secs >= t.planned, u: tick() });
+  db.ftimer = null; db.ftimerU = tick(); fastPrompted = false; fastNotified = false; save(); closeModal(); toast("Jejum registrado.");
+}
+function openFManual() {
+  var d = new Date();
+  openModal("<h2>Registrar um jejum que já fiz</h2>" +
+    '<div class="grid2"><div><label for="fm-date">Dia</label><input id="fm-date" type="date" value="' + dk(Date.now()) + '"></div>' +
+    '<div><label for="fm-time">Horário de início</label><input id="fm-time" type="time" value="' + p2(d.getHours()) + ":" + p2(d.getMinutes()) + '"></div></div>' +
+    '<div class="grid2"><div><label for="fm-h">Horas</label><input id="fm-h" type="number" inputmode="numeric" min="0" max="336" value="12"></div>' +
+    '<div><label for="fm-m">Minutos</label><input id="fm-m" type="number" inputmode="numeric" min="0" max="59" value="0"></div></div>' +
+    '<label for="fm-reason">Motivo do jejum</label><textarea id="fm-reason" style="min-height:70px"></textarea>' +
+    '<label for="fm-note">Como foi? (opcional)</label><textarea id="fm-note" style="min-height:70px"></textarea>' +
+    '<div style="margin-top:16px"><button class="btn block primary" data-a="fm-save">Salvar</button></div>' +
+    '<div class="center" style="margin-top:8px"><button class="link" data-a="close">Cancelar</button></div>', { type: "fmanual" });
+}
+function saveFManual() {
+  var start = readDT("#fm-date", "#fm-time");
+  var h = parseInt($("#fm-h").value, 10) || 0, m = parseInt($("#fm-m").value, 10) || 0, secs = (h * 60 + m) * 60;
+  if (isNaN(start)) { toast("Escolha o dia."); return; }
+  if (secs < 60 || secs > 14 * 86400) { toast("Informe uma duração entre 1 minuto e 14 dias."); return; }
+  upsertItem("fasts", { id: uid(), start: start, planned: secs, secs: secs, reason: $("#fm-reason").value.trim().slice(0, 300), note: $("#fm-note").value.trim(), done: true, u: tick() });
+  save(); closeModal(); toast("Jejum registrado.");
+}
+function activeBanners() {
+  var h = "";
+  if (db.ftimer) h += '<button class="card banner" data-a="tab" data-t="jejum"><span><b>Jejum em andamento</b><br><span class="small muted" id="fb-text">' +
+    (fRemain() > 0 ? fClock(fRemain()) + " restantes" : "Concluído. Toque para registrar.") + '</span></span><span class="tag">Ver</span></button>';
+  if (db.ptimer) h += '<button class="card banner" data-a="pray-go"><span><b>Oração em andamento</b><br><span class="small muted">Toque para voltar ao cronômetro</span></span><span class="tag">Ver</span></button>';
+  return h;
+}
+
 /* ============ Render ============ */
 function render() {
   var y = window.scrollY;
-  var v = { hoje: viewHoje, cal: viewCal, biblia: viewBiblia, oracao: viewOracao, mais: viewMais }[tab];
+  var v = { hoje: viewHoje, cal: viewCal, biblia: viewBiblia, oracao: viewOracao, jejum: viewJejum, mais: viewMais }[tab];
   $("#page").innerHTML = v();
-  ["hoje", "cal", "biblia", "oracao", "mais"].forEach(function (t) { $("#n-" + t).classList.toggle("on", t === tab); });
+  ["hoje", "cal", "biblia", "oracao", "jejum", "mais"].forEach(function (t) { $("#n-" + t).classList.toggle("on", t === tab); });
   var dark = db.theme;
   if (dark === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", dark);
   window.scrollTo(0, y);
@@ -1171,7 +1410,7 @@ function importData(file) {
     if (!d || typeof d !== "object" || !("sessions" in d || "read" in d || "prayers" in d)) { toast("Este não parece um backup do Devocional."); return; }
     if (!confirm("Importar este backup vai substituir os dados atuais. Continuar?")) return;
     var acc = db.account, now = tick(); db = normalize(d); db.account = acc;
-    ["sessions", "prayers", "verses"].forEach(function (n) { db[n].forEach(function (x) { x.u = now; }); db.tomb[n] = {}; });
+    COLLS.forEach(function (n) { db[n].forEach(function (x) { x.u = now; }); db.tomb[n] = {}; });
     BOOKS.forEach(function (bk, i) { readOf(i).forEach(function (c) { db.readU[i + ":" + c] = now; }); });
     save(); render(); toast("Backup importado.");
   };
@@ -1233,6 +1472,26 @@ document.addEventListener("click", function (e) {
     case "rem-on": enableReminder(); break;
     case "rem-off": disableReminder(); break;
     case "rem-test": testReminder(); break;
+    case "pr-sub": prSub = el.dataset.s; render(); window.scrollTo(0, 0); break;
+    case "pray-go": tab = "oracao"; prSub = "orar"; render(); window.scrollTo(0, 0); break;
+    case "p-start": pStart(); break;
+    case "p-pause": pPause(); break;
+    case "p-resume": pResume(); break;
+    case "p-finish": pPause(); openPFinish(); break;
+    case "p-save": savePFinish(); break;
+    case "p-discard": if (confirm("Descartar este tempo sem salvar?")) { db.ptimer = null; db.ptimerU = tick(); save(); closeModal(); } break;
+    case "pm-add": openPManual(); break;
+    case "pm-save": savePManual(); break;
+    case "pl-del": if (confirm("Excluir este registro de oração?")) { removeItem("plogs", id); save(); render(); } break;
+    case "f-chip": $("#f-h").value = el.dataset.h; $("#f-m").value = el.dataset.m; break;
+    case "f-start": fStart(); break;
+    case "f-early": openFFinish(true); break;
+    case "f-open": openFFinish(false); break;
+    case "f-save": saveFFinish(); break;
+    case "f-discard": if (confirm("Descartar este jejum sem salvar?")) { db.ftimer = null; db.ftimerU = tick(); fastPrompted = false; save(); closeModal(); } break;
+    case "fm-add": openFManual(); break;
+    case "fm-save": saveFManual(); break;
+    case "fs-del": if (confirm("Excluir este jejum do histórico?")) { removeItem("fasts", id); save(); render(); } break;
     case "lg-open": openLogin(); break;
     case "lg-go": doLogin(); break;
     case "code-show": showCode(false); break;

@@ -1,7 +1,7 @@
 {
-  "name": "Devocional",
-  "short_name": "Devocional",
-  "description": "Diário de devocional, oração e leitura da Bíblia",
+  "name": "Kairós",
+  "short_name": "Kairós",
+  "description": "Devocional, oração e leitura da Bíblia",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",

@@ -42,7 +42,7 @@ body{
   background:var(--bg);color:var(--text);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   font-size:16px;line-height:1.45;
-  padding-left:68px;padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  padding-bottom:calc(88px + env(safe-area-inset-bottom));
   background-image:radial-gradient(900px 340px at 50% -120px,var(--accent-soft),transparent 70%);
   background-repeat:no-repeat;
 }
@@ -164,30 +164,30 @@ label{display:block;font-size:.82rem;color:var(--muted);margin:13px 0 5px;font-w
 .stat span{font-size:.78rem;color:var(--muted)}
 .empty-msg{color:var(--muted);text-align:center;padding:16px 0}
 
-/* Navegação (lateral esquerda) */
+/* Navegação: inferior no celular, lateral no computador */
 nav{
-  position:fixed;left:0;top:0;bottom:0;width:68px;z-index:20;background:var(--card);border-right:1px solid var(--line);
-  display:flex;flex-direction:column;overflow-y:auto;box-shadow:4px 0 24px rgba(15,27,51,.06);
-  padding:calc(12px + env(safe-area-inset-top)) 4px calc(12px + env(safe-area-inset-bottom));
+  position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px rgba(15,27,51,.06);
 }
-nav .in{display:flex;flex-direction:column;gap:4px;flex:1}
-nav .brand{display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:10px;color:var(--accent);font-weight:800;font-size:.6rem;letter-spacing:.02em}
-nav .brand svg{width:28px;height:28px;fill:var(--accent)}
+nav .in{display:flex;width:100%;max-width:540px;margin:0 auto;gap:2px}
+nav .brand{display:none}
 nav button{
-  width:100%;border:none;background:none;padding:9px 2px 8px;display:flex;flex-direction:column;
-  align-items:center;gap:3px;font-size:.6rem;color:var(--muted);min-height:58px;border-radius:16px;font-weight:600;
+  flex:1;border:none;background:none;padding:7px 0 6px;display:flex;flex-direction:column;
+  align-items:center;gap:3px;font-size:.62rem;color:var(--muted);min-height:54px;border-radius:14px;font-weight:600;
   transition:background .15s,color .15s;
 }
 nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--accent);background:var(--accent-soft);font-weight:800}
-nav #n-mais{margin-top:auto}
 @media (min-width:900px){
-  body{padding-left:224px !important}
-  nav{width:224px;padding-left:14px;padding-right:14px}
-  nav .brand{flex-direction:row;font-size:1.2rem;gap:10px;margin-bottom:20px;padding-left:8px}
-  nav .brand svg{width:30px;height:30px}
-  nav button{flex-direction:row;justify-content:flex-start;gap:14px;font-size:.95rem;padding:0 14px;min-height:48px}
-  #toast{left:calc(50% + 112px) !important}
+  body{padding-left:224px !important;padding-bottom:28px !important}
+  nav{left:0;right:auto;top:0;bottom:0;width:224px;border-top:none;border-right:1px solid var(--line);box-shadow:4px 0 24px rgba(15,27,51,.06);
+    overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 14px 16px}
+  nav .in{flex-direction:column;gap:4px;height:100%;max-width:none;margin:0}
+  nav .brand{display:flex;align-items:center;gap:10px;margin:0 0 20px 8px;color:var(--accent);font-weight:800;font-size:1.2rem}
+  nav .brand svg{width:30px;height:30px;fill:var(--accent)}
+  nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:14px;font-size:.95rem;padding:0 14px;min-height:48px;width:100%}
+  nav #n-mais{margin-top:auto}
+  #toast{left:calc(50% + 112px) !important;bottom:24px !important}
 }
 
 /* Janela e aviso */
@@ -204,7 +204,7 @@ nav #n-mais{margin-top:auto}
 @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 @media (min-width:600px){ #modal{align-items:center} .sheet{border-radius:26px} }
 #toast{
-  position:fixed;left:calc(50% + 34px);bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);
   background:var(--text);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:.9rem;font-weight:600;
   z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;
 }

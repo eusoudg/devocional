@@ -394,13 +394,13 @@ function setChapter(b, c, on, u) {
   db.readU[b + ":" + c] = u;
 }
 function markRange(i, from, to) {
-  var set = {}, now = Date.now();
+  var set = {}, now = tick();
   readOf(i).forEach(function (n) { set[n] = 1; });
   for (var c = from; c <= to; c++) if (!set[c]) setChapter(i, c, true, now);
 }
 function removeItem(name, id) {
   db[name] = db[name].filter(function (x) { return x.id !== id; });
-  db.tomb[name][id] = { u: Date.now() };
+  db.tomb[name][id] = { u: tick() };
 }
 function upsertSession(rec) {
   db.sessions = db.sessions.filter(function (x) { return x.id !== rec.id; });
@@ -433,11 +433,11 @@ var modalCtx = null;
 /* ============ Cronômetro ============ */
 function elapsedMs() {
   var t = db.timer; if (!t) return 0;
-  return t.acc + (t.since ? Date.now() - t.since : 0);
+  return t.acc + (t.since ? nowS() - t.since : 0);
 }
-function timerStart() { db.timer = { started: Date.now(), acc: 0, since: Date.now() }; db.timerU = Date.now(); save(); render(); }
-function timerPause() { var t = db.timer; if (!t || !t.since) return; t.acc += Date.now() - t.since; t.since = null; db.timerU = Date.now(); save(); render(); }
-function timerResume() { var t = db.timer; if (!t || t.since) return; t.since = Date.now(); db.timerU = Date.now(); save(); render(); }
+function timerStart() { var n = nowS(); db.timer = { started: n, acc: 0, since: n }; db.timerU = tick(); save(); render(); }
+function timerPause() { var t = db.timer; if (!t || !t.since) return; t.acc += nowS() - t.since; t.since = null; db.timerU = tick(); save(); render(); }
+function timerResume() { var t = db.timer; if (!t || t.since) return; t.since = nowS(); db.timerU = tick(); save(); render(); }
 setInterval(function () {
   var c = $("#clock"); if (c) c.textContent = fmtClock(elapsedMs());
 }, 250);
@@ -504,9 +504,9 @@ function openManual(dateKey) {
 function saveFinish() {
   var ps = readPassage(); if (!ps.ok) { toast(ps.err); return; }
   var secs = modalCtx.secs, t = db.timer;
-  upsertSession({ id: t ? "t" + t.started : uid(), start: t ? t.started : Date.now() - secs * 1000, secs: secs, book: ps.book, from: ps.from, to: ps.to, note: ps.note, u: Date.now() });
+  upsertSession({ id: t ? "t" + t.started : uid(), start: t ? t.started : Date.now() - secs * 1000, secs: secs, book: ps.book, from: ps.from, to: ps.to, note: ps.note, u: tick() });
   applyPassage(ps);
-  db.timer = null; db.timerU = Date.now(); save();
+  db.timer = null; db.timerU = tick(); save();
   selDay = dk(Date.now()); cal = { y: new Date().getFullYear(), m: new Date().getMonth() };
   closeModal(); toast("Devocional salvo. Deus seja louvado!"); startAccount();
 }
@@ -519,7 +519,7 @@ function saveManual() {
   var a = dv.split("-"), b = tv.split(":");
   var start = new Date(+a[0], +a[1] - 1, +a[2], +b[0] || 0, +b[1] || 0, 0).getTime();
   if (isNaN(start)) { toast("Data ou horário inválido."); return; }
-  db.sessions.push({ id: uid(), start: start, secs: mins * 60, book: ps.book, from: ps.from, to: ps.to, note: ps.note, u: Date.now() });
+  db.sessions.push({ id: uid(), start: start, secs: mins * 60, book: ps.book, from: ps.from, to: ps.to, note: ps.note, u: tick() });
   applyPassage(ps); save();
   selDay = dk(start); var sd = new Date(start); cal = { y: sd.getFullYear(), m: sd.getMonth() };
   closeModal(); toast("Registro salvo."); startAccount();
@@ -788,6 +788,30 @@ function reminderCard() {
   return h + "</div>";
 }
 
+/* ============ Relógio ============ */
+/* Cada alteração recebe um número sempre maior que qualquer um já visto, mesmo que o relógio
+   do aparelho esteja atrasado. Assim a última ação do usuário sempre vence. */
+var lastU = 0;
+var clockOff = 0;
+try { clockOff = +localStorage.getItem("kairos_off") || 0; } catch (e) {}
+function nowS() { return Date.now() + clockOff; }
+function tick() { lastU = Math.max(nowS(), lastU + 1); return lastU; }
+function seeU(u) { if (isFinite(u) && +u > lastU) lastU = +u; }
+function initLastU() {
+  db.sessions.concat(db.prayers, db.verses).forEach(function (x) { seeU(x.u); });
+  ["sessions", "prayers", "verses"].forEach(function (n) { Object.keys(db.tomb[n]).forEach(function (k) { seeU(db.tomb[n][k].u); }); });
+  Object.keys(db.readU).forEach(function (k) { seeU(db.readU[k]); });
+  seeU(db.timerU);
+}
+function noteServerDate(r) {
+  try {
+    var d = r.headers && r.headers.get("Date"); if (!d) return;
+    var t = Date.parse(d); if (!isFinite(t)) return;
+    var off = t - Date.now(); if (Math.abs(off) <= 2000) off = 0;
+    if (off !== clockOff) { clockOff = off; localStorage.setItem("kairos_off", String(off)); }
+  } catch (e) {}
+}
+
 /* ============ Conta Kairós (sincronização na nuvem) ============ */
 var FB = { projectId: "kairos-bb32c", apiKey: "AIzaSyACjSganPJv-FgBf2brrTJFBn9im8yYsDg", base: "https://firestore.googleapis.com" };
 var CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -846,6 +870,7 @@ function httpError(r, body) {
 function readBody(r) { return r.json().catch(function () { return null; }); }
 function remoteGet(id) {
   return fetch(docUrl(id) + "?key=" + encodeURIComponent(FB.apiKey)).then(function (r) {
+    noteServerDate(r);
     if (r.status === 404) return null;
     return readBody(r).then(function (b) { if (!r.ok) throw httpError(r, b); return b; });
   });
@@ -854,6 +879,7 @@ function remotePut(id, cipher, pre) {
   var url = docUrl(id) + "?key=" + encodeURIComponent(FB.apiKey) + "&updateMask.fieldPaths=c&updateMask.fieldPaths=v" + pre;
   return fetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ fields: { c: { stringValue: cipher }, v: { integerValue: "1" } } }) }).then(function (r) {
+    noteServerDate(r);
     if (r.ok) return true;
     return readBody(r).then(function (b) {
       var st = (b && b.error && b.error.status) || "";
@@ -919,6 +945,11 @@ function mergeColl(name, remoteMap) {
 }
 function mergeRemote(remote) {
   if (!remote || typeof remote !== "object") return false;
+  ["sessions", "prayers", "verses"].forEach(function (n) {
+    var m = remote[n]; if (m && typeof m === "object") Object.keys(m).forEach(function (k) { if (m[k]) seeU(m[k].u); });
+  });
+  if (remote.read && typeof remote.read === "object") Object.keys(remote.read).forEach(function (k) { if (Array.isArray(remote.read[k])) seeU(remote.read[k][1]); });
+  if (remote.timer) seeU(remote.timer.u);
   var before = stable(buildBlob());
   mergeColl("sessions", remote.sessions); mergeColl("prayers", remote.prayers); mergeColl("verses", remote.verses);
   Object.keys(remote.read || {}).forEach(function (k) {
@@ -1081,7 +1112,7 @@ function deleteAccount() {
   }, function (e) { toast(errMsg(e)); });
 }
 function resetAll() {
-  var th = db.theme, rem = db.reminder, now = Date.now();
+  var th = db.theme, rem = db.reminder, now = tick();
   if (db.account) {
     ["sessions", "prayers", "verses"].forEach(function (n) { db[n].forEach(function (x) { db.tomb[n][x.id] = { u: now }; }); db[n] = []; });
     BOOKS.forEach(function (b, i) { readOf(i).forEach(function (c) { setChapter(i, c, false, now); }); });
@@ -1139,7 +1170,7 @@ function importData(file) {
     try { d = JSON.parse(String(r.result)); } catch (e) { toast("Arquivo inválido."); return; }
     if (!d || typeof d !== "object" || !("sessions" in d || "read" in d || "prayers" in d)) { toast("Este não parece um backup do Devocional."); return; }
     if (!confirm("Importar este backup vai substituir os dados atuais. Continuar?")) return;
-    var acc = db.account, now = Date.now(); db = normalize(d); db.account = acc;
+    var acc = db.account, now = tick(); db = normalize(d); db.account = acc;
     ["sessions", "prayers", "verses"].forEach(function (n) { db[n].forEach(function (x) { x.u = now; }); db.tomb[n] = {}; });
     BOOKS.forEach(function (bk, i) { readOf(i).forEach(function (c) { db.readU[i + ":" + c] = now; }); });
     save(); render(); toast("Backup importado.");
@@ -1160,7 +1191,7 @@ document.addEventListener("click", function (e) {
     case "t-finish": timerPause(); openFinish(); break;
     case "s-save": saveFinish(); break;
     case "s-back": closeModal(); break;
-    case "s-discard": if (confirm("Descartar este tempo sem salvar?")) { db.timer = null; db.timerU = Date.now(); save(); closeModal(); } break;
+    case "s-discard": if (confirm("Descartar este tempo sem salvar?")) { db.timer = null; db.timerU = tick(); save(); closeModal(); } break;
     case "m-add": openManual(el.dataset.k); break;
     case "m-save": saveManual(); break;
     case "close": closeModal(); break;
@@ -1176,18 +1207,18 @@ document.addEventListener("click", function (e) {
     case "chap":
       i = +el.dataset.b;
       var c = +el.dataset.c;
-      setChapter(i, c, readOf(i).indexOf(c) < 0, Date.now()); save(); updateBookSheet(i);
+      setChapter(i, c, readOf(i).indexOf(c) < 0, tick()); save(); updateBookSheet(i);
       break;
     case "bk-all": i = +el.dataset.b; markRange(i, 1, BOOKS[i][1]); save(); updateBookSheet(i); break;
-    case "bk-clear": i = +el.dataset.b; var nowU = Date.now(); readOf(i).forEach(function (cc) { setChapter(i, cc, false, nowU); }); save(); updateBookSheet(i); break;
+    case "bk-clear": i = +el.dataset.b; var nowU = tick(); readOf(i).forEach(function (cc) { setChapter(i, cc, false, nowU); }); save(); updateBookSheet(i); break;
     case "pr-f": prFilter = el.dataset.f; render(); break;
     case "pr-add":
       var tx = $("#pr-text").value.trim(); if (!tx) { toast("Escreva o pedido primeiro."); break; }
-      db.prayers.push({ id: uid(), text: tx, cat: $("#pr-cat").value, created: Date.now(), answered: null, u: Date.now() });
+      db.prayers.push({ id: uid(), text: tx, cat: $("#pr-cat").value, created: Date.now(), answered: null, u: tick() });
       save(); prFilter = "open"; render(); toast("Pedido adicionado.");
       break;
     case "pr-toggle":
-      db.prayers.forEach(function (p) { if (p.id === id) { p.answered = p.answered ? null : Date.now(); p.u = Date.now(); } });
+      db.prayers.forEach(function (p) { if (p.id === id) { p.answered = p.answered ? null : Date.now(); p.u = tick(); } });
       save(); render();
       break;
     case "pr-del":
@@ -1195,9 +1226,9 @@ document.addEventListener("click", function (e) {
       break;
     case "vs-add":
       var ref = $("#vs-ref").value.trim(); if (!ref) { toast("Informe a referência."); break; }
-      db.verses.push({ id: uid(), ref: ref, text: $("#vs-text").value.trim(), done: false, u: Date.now() }); save(); render();
+      db.verses.push({ id: uid(), ref: ref, text: $("#vs-text").value.trim(), done: false, u: tick() }); save(); render();
       break;
-    case "vs-toggle": db.verses.forEach(function (v) { if (v.id === id) { v.done = !v.done; v.u = Date.now(); } }); save(); render(); break;
+    case "vs-toggle": db.verses.forEach(function (v) { if (v.id === id) { v.done = !v.done; v.u = tick(); } }); save(); render(); break;
     case "vs-del": if (confirm("Excluir este versículo?")) { removeItem("verses", id); save(); render(); } break;
     case "rem-on": enableReminder(); break;
     case "rem-off": disableReminder(); break;
@@ -1227,6 +1258,7 @@ document.addEventListener("change", function (e) {
 document.addEventListener("visibilitychange", function () { if (!document.hidden) { if (db.account) syncNow(); var c = $("#clock"); if (c) c.textContent = fmtClock(elapsedMs()); } });
 
 /* ============ Início ============ */
+initLastU();
 render();
 writeState();
 if (db.account && cloudSupported()) syncNow();
